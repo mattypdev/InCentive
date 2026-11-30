@@ -27,6 +27,8 @@ export default function ImpactClient({ lessonCount }) {
   const [activeId, setActiveId] = useState(MEDIA[0].id)
   const active = MEDIA.find(m => m.id === activeId)
 
+  const [featuredIdx, setFeaturedIdx] = useState(null)
+
   return (
     <>
       {/* ── 1. Hero + Stats ── */}
@@ -125,36 +127,71 @@ export default function ImpactClient({ lessonCount }) {
         <div className="container">
           <p className="ip-eyebrow">In the press</p>
           <h2 className="ip-section-heading">What people are writing</h2>
-          <div className="impact-articles">
-            {ARTICLES.map(a => (
+
+          {featuredIdx !== null ? (
+            /* Featured + compact layout */
+            <div className="ip-press-layout">
               <a
-                key={a.href}
-                href={a.href}
+                href={ARTICLES[featuredIdx].href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="impact-article-btn"
+                className="ip-press-featured"
               >
-                {a.image && (
+                {ARTICLES[featuredIdx].image && (
                   /* eslint-disable-next-line @next/next/no-img-element */
-                  <img src={a.image} alt="" className="impact-article-thumb" />
+                  <img src={ARTICLES[featuredIdx].image} alt="" className="ip-press-featured-img" />
                 )}
-                <div className="impact-article-body">
-                  <div className="impact-article-logo-panel">
-                    {a.logo ? (
-                      /* eslint-disable-next-line @next/next/no-img-element */
-                      <img src={a.logo} alt={a.outlet} className="impact-article-logo" />
-                    ) : (
-                      <span className="impact-article-outlet-name">{a.outlet}</span>
-                    )}
+                <div className="ip-press-featured-body">
+                  <div className="ip-press-meta">
+                    {ARTICLES[featuredIdx].outlet}{ARTICLES[featuredIdx].date ? ` · ${ARTICLES[featuredIdx].date}` : ''}
                   </div>
-                  <div className="impact-article-text">
-                    <span className="impact-article-title">{a.title}</span>
-                    <span className="impact-article-meta">{a.outlet}{a.date ? ` · ${a.date}` : ''}</span>
-                  </div>
+                  <div className="ip-press-featured-title">{ARTICLES[featuredIdx].title}</div>
+                  <span className="ip-press-read">Read the story →</span>
                 </div>
               </a>
-            ))}
-          </div>
+
+              <div className="ip-press-compact-col">
+                {ARTICLES.map((a, i) => i === featuredIdx ? null : (
+                  <button
+                    key={a.href}
+                    type="button"
+                    className="ip-press-compact"
+                    onClick={() => setFeaturedIdx(i)}
+                  >
+                    {a.image && (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img src={a.image} alt="" className="ip-press-compact-img" />
+                    )}
+                    <div className="ip-press-compact-body">
+                      <div className="ip-press-compact-meta">{a.outlet}{a.date ? ` · ${a.date}` : ''}</div>
+                      <div className="ip-press-compact-title">{a.title}</div>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : (
+            /* All 4 compact cards stacked — click to expand */
+            <div className="ip-press-compact-col">
+              {ARTICLES.map((a, i) => (
+                <button
+                  key={a.href}
+                  type="button"
+                  className="ip-press-compact"
+                  onClick={() => setFeaturedIdx(i)}
+                >
+                  {a.image && (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img src={a.image} alt="" className="ip-press-compact-img" />
+                  )}
+                  <div className="ip-press-compact-body">
+                    <div className="ip-press-compact-meta">{a.outlet}{a.date ? ` · ${a.date}` : ''}</div>
+                    <div className="ip-press-compact-title">{a.title}</div>
+                  </div>
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
