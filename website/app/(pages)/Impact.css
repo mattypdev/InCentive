@@ -1045,6 +1045,37 @@
   overflow: hidden;
 }
 
+/* ── Press list (in-place expand) ── */
+
+.ip-press-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ip-press-item {
+  order: var(--press-order);
+}
+
+@media (min-width: 769px) {
+  .ip-press-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+
+  .ip-press-item {
+    order: unset;
+    grid-column: 2;
+  }
+
+  .ip-press-item--active {
+    grid-column: 1;
+    grid-row: 1 / 5;
+  }
+}
+
 /* ── 5. Community partners ── */
 
 .ip-partners-section {

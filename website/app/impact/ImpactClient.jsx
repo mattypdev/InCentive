@@ -128,41 +128,44 @@ export default function ImpactClient({ lessonCount }) {
           <p className="ip-eyebrow">In the press</p>
           <h2 className="ip-section-heading">What people are writing</h2>
 
-          <div className="ip-press-layout">
-            {/* Featured card — old logo-panel design, click to open article */}
-            <a
-              href={ARTICLES[featuredIdx].href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="impact-article-btn"
-            >
-              {ARTICLES[featuredIdx].image && (
-                /* eslint-disable-next-line @next/next/no-img-element */
-                <img src={ARTICLES[featuredIdx].image} alt="" className="impact-article-thumb" />
-              )}
-              <div className="impact-article-body">
-                <div className="impact-article-logo-panel">
-                  {ARTICLES[featuredIdx].logo ? (
+          {/* Always render in original order; CSS handles layout per breakpoint */}
+          <div className="ip-press-list">
+            {ARTICLES.map((a, i) => {
+              const isActive = i === featuredIdx
+              return isActive ? (
+                <a
+                  key={a.href}
+                  href={a.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="impact-article-btn ip-press-item ip-press-item--active"
+                  style={{ '--press-order': i }}
+                >
+                  {a.image && (
                     /* eslint-disable-next-line @next/next/no-img-element */
-                    <img src={ARTICLES[featuredIdx].logo} alt={ARTICLES[featuredIdx].outlet} className="impact-article-logo" />
-                  ) : (
-                    <span className="impact-article-outlet-name">{ARTICLES[featuredIdx].outlet}</span>
+                    <img src={a.image} alt="" className="impact-article-thumb" />
                   )}
-                </div>
-                <div className="impact-article-text">
-                  <span className="impact-article-title">{ARTICLES[featuredIdx].title}</span>
-                  <span className="impact-article-meta">{ARTICLES[featuredIdx].outlet}{ARTICLES[featuredIdx].date ? ` · ${ARTICLES[featuredIdx].date}` : ''}</span>
-                </div>
-              </div>
-            </a>
-
-            {/* Compact cards — click to switch featured */}
-            <div className="ip-press-compact-col">
-              {ARTICLES.map((a, i) => i === featuredIdx ? null : (
+                  <div className="impact-article-body">
+                    <div className="impact-article-logo-panel">
+                      {a.logo ? (
+                        /* eslint-disable-next-line @next/next/no-img-element */
+                        <img src={a.logo} alt={a.outlet} className="impact-article-logo" />
+                      ) : (
+                        <span className="impact-article-outlet-name">{a.outlet}</span>
+                      )}
+                    </div>
+                    <div className="impact-article-text">
+                      <span className="impact-article-title">{a.title}</span>
+                      <span className="impact-article-meta">{a.outlet}{a.date ? ` · ${a.date}` : ''}</span>
+                    </div>
+                  </div>
+                </a>
+              ) : (
                 <button
                   key={a.href}
                   type="button"
-                  className="ip-press-compact"
+                  className="ip-press-compact ip-press-item"
+                  style={{ '--press-order': i }}
                   onClick={() => setFeaturedIdx(i)}
                 >
                   {a.image && (
@@ -174,8 +177,8 @@ export default function ImpactClient({ lessonCount }) {
                     <div className="ip-press-compact-title">{a.title}</div>
                   </div>
                 </button>
-              ))}
-            </div>
+              )
+            })}
           </div>
         </div>
       </section>
