@@ -1,7 +1,7 @@
 'use client'
 import { useState } from 'react'
 import Link from 'next/link'
-import { MEDIA, ARTICLES, MARQUEE_OUTLETS } from './impactData'
+import { MEDIA, ARTICLES } from './impactData'
 
 function MediaPlayer({ item }) {
   if (!item) return null
@@ -76,23 +76,6 @@ export default function ImpactClient({ lessonCount }) {
           </div>
         </div>
       </section>
-
-      {/* ── 2. "As seen on" marquee ── */}
-      <div className="ip-marquee-section">
-        <p className="ip-marquee-eyebrow">AS SEEN ON</p>
-        <div className="ip-marquee-wrap">
-          <div className="ip-marquee-track">
-            {MARQUEE_OUTLETS.map(o => (
-              /* eslint-disable-next-line @next/next/no-img-element */
-              <img key={o.name} src={o.logo} alt={o.name} className={`ip-marquee-logo${o.dark ? ' ip-marquee-logo--dark' : ''}`} />
-            ))}
-            {MARQUEE_OUTLETS.map(o => (
-              /* eslint-disable-next-line @next/next/no-img-element */
-              <img key={`d-${o.name}`} src={o.logo} alt="" aria-hidden="true" className={`ip-marquee-logo${o.dark ? ' ip-marquee-logo--dark' : ''}`} />
-            ))}
-          </div>
-        </div>
-      </div>
 
       {/* ── 3. Watch and listen ── */}
       <section className="ip-media-section section" id="media">
