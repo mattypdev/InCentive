@@ -27,7 +27,7 @@ export default function ImpactClient({ lessonCount }) {
   const [activeId, setActiveId] = useState(MEDIA[0].id)
   const active = MEDIA.find(m => m.id === activeId)
 
-  const [featuredIdx, setFeaturedIdx] = useState(null)
+  const [featuredIdx, setFeaturedIdx] = useState(0)
 
   return (
     <>
@@ -128,52 +128,37 @@ export default function ImpactClient({ lessonCount }) {
           <p className="ip-eyebrow">In the press</p>
           <h2 className="ip-section-heading">What people are writing</h2>
 
-          {featuredIdx !== null ? (
-            /* Featured + compact layout */
-            <div className="ip-press-layout">
-              <a
-                href={ARTICLES[featuredIdx].href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="ip-press-featured"
-              >
-                {ARTICLES[featuredIdx].image && (
-                  /* eslint-disable-next-line @next/next/no-img-element */
-                  <img src={ARTICLES[featuredIdx].image} alt="" className="ip-press-featured-img" />
-                )}
-                <div className="ip-press-featured-body">
-                  <div className="ip-press-meta">
-                    {ARTICLES[featuredIdx].outlet}{ARTICLES[featuredIdx].date ? ` · ${ARTICLES[featuredIdx].date}` : ''}
-                  </div>
-                  <div className="ip-press-featured-title">{ARTICLES[featuredIdx].title}</div>
-                  <span className="ip-press-read">Read the story →</span>
+          <div className="ip-press-layout">
+            {/* Featured card — old logo-panel design, click to open article */}
+            <a
+              href={ARTICLES[featuredIdx].href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="impact-article-btn"
+            >
+              {ARTICLES[featuredIdx].image && (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img src={ARTICLES[featuredIdx].image} alt="" className="impact-article-thumb" />
+              )}
+              <div className="impact-article-body">
+                <div className="impact-article-logo-panel">
+                  {ARTICLES[featuredIdx].logo ? (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img src={ARTICLES[featuredIdx].logo} alt={ARTICLES[featuredIdx].outlet} className="impact-article-logo" />
+                  ) : (
+                    <span className="impact-article-outlet-name">{ARTICLES[featuredIdx].outlet}</span>
+                  )}
                 </div>
-              </a>
-
-              <div className="ip-press-compact-col">
-                {ARTICLES.map((a, i) => i === featuredIdx ? null : (
-                  <button
-                    key={a.href}
-                    type="button"
-                    className="ip-press-compact"
-                    onClick={() => setFeaturedIdx(i)}
-                  >
-                    {a.image && (
-                      /* eslint-disable-next-line @next/next/no-img-element */
-                      <img src={a.image} alt="" className="ip-press-compact-img" />
-                    )}
-                    <div className="ip-press-compact-body">
-                      <div className="ip-press-compact-meta">{a.outlet}{a.date ? ` · ${a.date}` : ''}</div>
-                      <div className="ip-press-compact-title">{a.title}</div>
-                    </div>
-                  </button>
-                ))}
+                <div className="impact-article-text">
+                  <span className="impact-article-title">{ARTICLES[featuredIdx].title}</span>
+                  <span className="impact-article-meta">{ARTICLES[featuredIdx].outlet}{ARTICLES[featuredIdx].date ? ` · ${ARTICLES[featuredIdx].date}` : ''}</span>
+                </div>
               </div>
-            </div>
-          ) : (
-            /* All 4 compact cards stacked — click to expand */
+            </a>
+
+            {/* Compact cards — click to switch featured */}
             <div className="ip-press-compact-col">
-              {ARTICLES.map((a, i) => (
+              {ARTICLES.map((a, i) => i === featuredIdx ? null : (
                 <button
                   key={a.href}
                   type="button"
@@ -191,7 +176,7 @@ export default function ImpactClient({ lessonCount }) {
                 </button>
               ))}
             </div>
-          )}
+          </div>
         </div>
       </section>
 
