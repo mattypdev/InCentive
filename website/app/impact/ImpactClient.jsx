@@ -206,7 +206,7 @@ export default function ImpactClient({ lessonCount }) {
             <div className="ip-partner-invite">
               <strong className="ip-partner-invite-name">Your organization here</strong>
               <p className="ip-partner-invite-desc">Schools, libraries, and community groups can bring free Incentive workshops to the people they serve.</p>
-              <a href="mailto:hello@incentivefinance.org" className="ip-partner-invite-link">Partner with us →</a>
+              <a href="mailto:incentivefinanceinfo@gmail.com" className="ip-partner-invite-link">Partner with us →</a>
             </div>
           </div>
         </div>
