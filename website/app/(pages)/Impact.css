@@ -1048,7 +1048,7 @@
 
 .ip-partners-section {
   background: var(--muted);
-  border-bottom: var(--border-width) solid var(--foreground);
+  border-bottom: 3px solid var(--foreground);
 }
 
 .ip-partners-grid {
@@ -1143,7 +1143,7 @@
 .ip-cta-section {
   background: #1E293B;
   padding-block: var(--section-spacing);
-  border-top: var(--border-width) solid var(--foreground);
+  border-top: 3px solid rgba(255, 255, 255, 0.2);
 }
 
 .ip-cta-inner {
