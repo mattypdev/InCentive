@@ -30,6 +30,13 @@ export const metadata = {
     description: 'Interactive financial literacy lessons that pay you to learn.',
     url: 'https://incentivefinance.org',
     type: 'website',
+    images: [{ url: '/opengraph-image', width: 1200, height: 630 }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Incentive — Learn Personal Finance & Earn Rewards',
+    description: 'Interactive financial literacy lessons that pay you to learn.',
+    images: ['/opengraph-image'],
   },
 }
 
