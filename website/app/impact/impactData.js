@@ -39,6 +39,16 @@ export const MEDIA = [
     type: 'iframe',
     src: 'https://www.youtube.com/embed/-V3OUyKgSyw?start=604',
   },
+  {
+    id: 'eip3',
+    name: 'Education Innovators Podcast – Part 3',
+    outlet: 'Education Innovators',
+    typeLabel: 'Podcast · Part 3',
+    thumb: '/eip-podcast.jpeg',
+    thumbDark: true,
+    type: 'iframe',
+    src: 'https://www.youtube.com/embed/rEFv8YEQVdI?start=1604',
+  },
 ]
 
 // Sorted: dated newest first, undated last
