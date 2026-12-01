@@ -26,7 +26,15 @@ export const metadata = {
   title: 'Incentive',
   description: 'Learn personal finance through interactive lessons, quizzes, and articles.',
   metadataBase: new URL('https://incentivefinance.org'),
-  openGraph: { siteName: 'Incentive', type: 'website' },
+  openGraph: {
+    siteName: 'Incentive',
+    type: 'website',
+    images: [{ url: '/og-image.png', width: 1200, height: 630 }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['/og-image.png'],
+  },
 }
 
 export default function RootLayout({ children }) {
