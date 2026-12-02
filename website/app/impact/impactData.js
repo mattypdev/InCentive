@@ -45,7 +45,7 @@ export const MEDIA = [
     outlet: 'How to Change the World',
     typeLabel: 'Podcast',
     thumb: '/how-to-change-the-world.png',
-    thumbDark: false,
+    thumbDark: true,
     type: 'iframe',
     src: 'https://www.youtube.com/embed/3k84jaxBVVI?start=1',
   },

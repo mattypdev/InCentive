@@ -95,6 +95,7 @@ export default function ImpactClient({ lessonCount }) {
               </div>
             </div>
 
+            <div className="mg-list-wrap">
             <ul className="mg-list">
               {MEDIA.map(item => {
                 const isActive = item.id === activeId
@@ -118,6 +119,7 @@ export default function ImpactClient({ lessonCount }) {
                 )
               })}
             </ul>
+            </div>
           </div>
         </div>
       </section>
