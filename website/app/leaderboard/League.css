@@ -371,6 +371,16 @@
 .lb-row:last-child { border-bottom: none; }
 .lb-row:hover { background: var(--muted); }
 
+.lb-row-ellipsis td {
+  text-align: center;
+  padding: 6px;
+  font-size: 18px;
+  letter-spacing: 4px;
+  color: var(--muted-foreground);
+  border-top: 2px dashed color-mix(in srgb, var(--foreground) 15%, transparent);
+  border-bottom: 2px dashed color-mix(in srgb, var(--foreground) 15%, transparent);
+}
+
 .lb-row.me {
   background: color-mix(in srgb, var(--accent) 8%, transparent);
 }

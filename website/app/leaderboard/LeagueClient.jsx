@@ -55,8 +55,13 @@ export default function LeaderboardClient({ data, userId }) {
     ? sorted.filter(u => displayName(u).toLowerCase().includes(search.toLowerCase()))
     : sorted
 
-  const top3 = filtered.slice(0, Math.min(3, filtered.length))
-  const rest  = filtered.slice(Math.min(3, filtered.length))
+  const display = filtered.slice(0, 20)
+  const top3 = display.slice(0, Math.min(3, display.length))
+  const rest  = display.slice(Math.min(3, display.length))
+
+  const meInDisplay    = display.some(u => u.id === userId)
+  const myFilteredRank = me ? filtered.findIndex(u => u.id === userId) + 1 : 0
+  const showMeRow      = me && !meInDisplay && myFilteredRank > 0
 
   // Sidebar stats (always based on global students list)
   const globalSorted = useMemo(() =>
@@ -138,8 +143,8 @@ export default function LeaderboardClient({ data, userId }) {
                   })}
                 </div>
 
-                {/* Rows 4+ */}
-                {rest.length > 0 && (
+                {/* Rows 4–20 */}
+                {(rest.length > 0 || showMeRow) && (
                   <div className="lb-table-wrap">
                     <table className="lb-table">
                       <thead>
@@ -167,6 +172,24 @@ export default function LeaderboardClient({ data, userId }) {
                             </tr>
                           )
                         })}
+                        {showMeRow && (
+                          <>
+                            <tr className="lb-row-ellipsis">
+                              <td colSpan={3}>···</td>
+                            </tr>
+                            <tr className="lb-row me">
+                              <td className="lb-col-rank">{myFilteredRank}</td>
+                              <td>
+                                <div className="lb-name-cell">
+                                  <Avatar user={me} size={30} />
+                                  <span className="lb-name">{displayName(me)}</span>
+                                  <span className="lb-you">you</span>
+                                </div>
+                              </td>
+                              <td className="lb-col-xp">{(me.xp * 2).toLocaleString()}</td>
+                            </tr>
+                          </>
+                        )}
                       </tbody>
                     </table>
                   </div>
