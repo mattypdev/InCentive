@@ -1,7 +1,6 @@
 'use client'
 import { useState, useMemo, useTransition } from 'react'
 import Link from 'next/link'
-import { Flame } from 'lucide-react'
 import { updateLeagueVisibility } from '@/app/actions/league'
 import './League.css'
 
@@ -133,9 +132,6 @@ export default function LeaderboardClient({ data, userId }) {
                             {(u.xp * 2).toLocaleString()}
                             <span className="lb-xp-label">XP</span>
                           </div>
-                          {u.streak_count > 0 && (
-                            <div className="lb-top-streak"><Flame size={12} />{u.streak_count}</div>
-                          )}
                         </div>
                       </div>
                     )
@@ -150,7 +146,6 @@ export default function LeaderboardClient({ data, userId }) {
                         <tr>
                           <th className="lb-col-rank">Rank</th>
                           <th>Student</th>
-                          <th className="lb-col-streak">Streak</th>
                           <th className="lb-col-xp">XP</th>
                         </tr>
                       </thead>
@@ -167,9 +162,6 @@ export default function LeaderboardClient({ data, userId }) {
                                   <span className="lb-name">{displayName(u)}</span>
                                   {isMe && <span className="lb-you">you</span>}
                                 </div>
-                              </td>
-                              <td className="lb-col-streak">
-                                {u.streak_count > 0 && <span className="lb-streak-cell"><Flame size={12} />{u.streak_count}</span>}
                               </td>
                               <td className="lb-col-xp">{(u.xp * 2).toLocaleString()}</td>
                             </tr>
@@ -208,29 +200,6 @@ export default function LeaderboardClient({ data, userId }) {
               </div>
             )}
 
-            {/* Streak */}
-            {me && (
-              <div className="lb-card">
-                <h3 className="lb-card-title">Your streak</h3>
-                <div className="lb-streak-row">
-                  <Flame size={20} style={{ color: '#FF6B35', flexShrink: 0 }} />
-                  <span className="lb-streak-num">{me.streak_count}</span>
-                  <span className="lb-streak-label">day{me.streak_count !== 1 ? 's' : ''}</span>
-                  <span className="lb-streak-best">Best: {me.streak_best}</span>
-                </div>
-                <div className="lb-week-dots">
-                  {DOW_LABELS.map((label, i) => {
-                    const dow = i + 1
-                    return (
-                      <div key={i} className="lb-dot-col">
-                        <div className={`lb-dot${data.weeklyActiveDays.includes(dow) ? ' active' : ''}`} />
-                        <span className="lb-dot-label">{label}</span>
-                      </div>
-                    )
-                  })}
-                </div>
-              </div>
-            )}
 
             {/* Hide toggle */}
             <div className="lb-hide-row">
