@@ -43,7 +43,6 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  border-bottom: var(--border-width) solid var(--foreground);
   background-image:
     linear-gradient(color-mix(in srgb, var(--foreground) 10%, transparent) 1px, transparent 1px),
     linear-gradient(90deg, color-mix(in srgb, var(--foreground) 10%, transparent) 1px, transparent 1px),
