@@ -39,8 +39,7 @@
 
 .hero {
   position: relative;
-  padding-block: 160px;
-  min-height: calc(100vh - 72px);
+  padding-block: 100px;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -279,8 +278,7 @@
 
 @media (max-width: 960px) {
   .hero {
-    padding-block: 72px 80px;
-    min-height: calc(100vh - 60px);
+    padding-block: 56px 64px;
   }
 
   .hero-inner {
