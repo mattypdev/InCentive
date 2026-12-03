@@ -1,3 +1,15 @@
+/* ===== Hero + tiles viewport wrapper ===== */
+
+.hero-viewport-wrap {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.hero-viewport-wrap .hero {
+  flex: 1;
+}
+
 /* ===== Shared section bits ===== */
 
 .home-section-header {

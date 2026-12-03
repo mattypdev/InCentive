@@ -115,8 +115,10 @@ export default function Home() {
 
   return (
     <>
-      <Hero />
-      <WhoAreYou />
+      <div className="hero-viewport-wrap">
+        <Hero />
+        <WhoAreYou />
+      </div>
 
       <Features />
 
