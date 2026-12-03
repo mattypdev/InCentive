@@ -19,8 +19,8 @@ export function mountIncentiveCoin(el, opts = {}) {
   const cv = document.createElement('canvas');
   cv.setAttribute('aria-hidden', 'true');
   Object.assign(cv.style, {
-    position: 'absolute', left: '-15%', top: '-22%',
-    width: '130%', height: '137%', pointerEvents: 'none',
+    position: 'absolute', left: '-15%', top: '-34%',
+    width: '130%', height: '160%', pointerEvents: 'none',
   });
   el.appendChild(cv);
   const ctx = cv.getContext('2d');
