@@ -82,8 +82,7 @@ export default function WhoAreYou() {
   return (
     <>
       <div className={styles.ask}>
-        <h2>How do you want to use incentive? Start with who you are.</h2>
-        <span className={styles.note}>pick one, we&apos;ll take it from there</span>
+        <h2>How do you want to use incentive?</h2>
       </div>
 
       <div className={styles.tiles} role="group" aria-label="Who are you?">

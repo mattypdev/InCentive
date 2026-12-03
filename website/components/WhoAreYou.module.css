@@ -1,5 +1,5 @@
 /* WhoAreYou.module.css */
-.ask { max-width: 1152px; margin: 0 auto; padding: 0 max(5vw, 16px) 18px; display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; align-items: end; }
+.ask { max-width: 1152px; margin: 0 auto; padding: 0 max(5vw, 16px) 18px; }
 .ask h2 { margin: 0; font: 800 clamp(22px, 2.4vw, 28px)/1.1 var(--font-heading, Outfit), sans-serif; color: var(--foreground, #1e293b); }
 .note { font: 600 22px var(--font-handwriting, cursive); color: var(--secondary, #0d9488); transform: rotate(-2deg); display: inline-block; }
 
