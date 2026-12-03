@@ -1,3 +1,40 @@
+/* ===== HERO entrance animations ===== */
+
+@keyframes hero-rise {
+  from { opacity: 0; transform: translateY(28px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes hero-slide-right {
+  from { opacity: 0; transform: translateX(48px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+.hero-title {
+  animation: hero-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both;
+}
+
+.hero-subtitle {
+  animation: hero-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
+}
+
+.hero-actions {
+  animation: hero-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.30s both;
+}
+
+.hero-visual {
+  animation: hero-slide-right 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.10s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-title,
+  .hero-subtitle,
+  .hero-actions,
+  .hero-visual {
+    animation: none;
+  }
+}
+
 /* ===== HERO ===== */
 
 .hero {
