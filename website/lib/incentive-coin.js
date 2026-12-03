@@ -6,8 +6,9 @@ export function mountIncentiveCoin(el, opts = {}) {
   const INK  = opts.ink  || '#1e293b';
   const FACE = opts.face || '#f59e0b';
   const FONT = opts.font || 'Outfit, "Arial Black", sans-serif';
-  const SPIN = opts.spinSpeed ?? 0.00022;
-  const RM   = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const SPIN    = opts.spinSpeed ?? 0.00022;
+  const RM      = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const FLIP_MS = 1400;
 
   if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
   el.style.touchAction = 'pan-y';
@@ -172,7 +173,10 @@ export function mountIncentiveCoin(el, opts = {}) {
     ctx.globalAlpha = 1;
   };
 
-  const flip    = ()  => { s.toss = performance.now(); };
+  const flip    = ()  => {
+    if (s.toss >= 0 && performance.now() - s.toss < FLIP_MS) return;
+    s.toss = performance.now();
+  };
   const local   = e   => { const r = cv.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; };
   const onDown  = e   => { s.down = true; s.drag = false; sx0 = px0 = e.clientX; pt0 = performance.now(); s.vel = 0; };
   const onMove  = e   => {
