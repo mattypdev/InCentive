@@ -3,7 +3,7 @@
 .ask h2 { margin: 0; font: 800 clamp(22px, 2.4vw, 28px)/1.1 var(--font-heading, Outfit), sans-serif; color: var(--foreground, #1e293b); }
 .note { font: 600 22px var(--font-handwriting, cursive); color: var(--secondary, #0d9488); transform: rotate(-2deg); display: inline-block; }
 
-.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 2px solid var(--foreground, #1e293b); border-bottom: 2px solid var(--foreground, #1e293b); }
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 2px solid var(--foreground, #1e293b); }
 .tile { position: relative; overflow: hidden; text-align: left; border: 0; border-right: 2px solid var(--foreground, #1e293b); padding: 22px clamp(18px, 2.4vw, 32px) 26px; min-height: 150px; cursor: pointer; display: flex; flex-direction: column; justify-content: flex-end; font: inherit; color: #fff; transition: filter .25s; }
 .tile:last-child { border-right: 0; }
 .tile::before { content: ""; position: absolute; left: -46px; bottom: -60px; width: 120px; height: 120px; border-radius: 50%; background: rgba(255, 255, 255, .18); transition: transform .5s cubic-bezier(.34, 1.56, .64, 1); }
