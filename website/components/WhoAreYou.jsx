@@ -81,10 +81,6 @@ export default function WhoAreYou() {
 
   return (
     <>
-      <div className={styles.ask}>
-        <h2>How do you want to use incentive?</h2>
-      </div>
-
       <div className={styles.tiles} role="group" aria-label="Who are you?">
         {ORDER.map((k) => (
           <button key={k} type="button"
