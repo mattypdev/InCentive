@@ -1,5 +1,6 @@
 import { Outfit } from 'next/font/google'
 import { Plus_Jakarta_Sans } from 'next/font/google'
+import { Caveat } from 'next/font/google'
 import '../styles/globals.css'
 import '../styles/app.css'
 import Navbar from '@/components/Navbar'
@@ -22,6 +23,13 @@ const plusJakartaSans = Plus_Jakarta_Sans({
   display: 'swap',
 })
 
+const caveat = Caveat({
+  subsets: ['latin'],
+  weight: ['600'],
+  variable: '--font-handwriting',
+  display: 'swap',
+})
+
 export const metadata = {
   title: 'Incentive',
   description: 'Learn personal finance through interactive lessons, quizzes, and articles.',
@@ -39,7 +47,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${outfit.variable} ${plusJakartaSans.variable}`}>
+    <html lang="en" className={`${outfit.variable} ${plusJakartaSans.variable} ${caveat.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: `(function(){try{var a=JSON.parse(localStorage.getItem('incentive_shop_active')||'[]'),m={'color-coral':'#FF6F61','color-teal':'#0D9488','color-amber':'#F59E0B','color-purple':'#8B5CF6','color-blue':'#3B82F6','color-pink':'#EC4899'};for(var i=0;i<a.length;i++){if(m[a[i]]){document.documentElement.style.setProperty('--accent',m[a[i]]);break;}}}catch(e){}})();` }} />
         <link rel="icon" type="image/png" sizes="48x48" href="/Finalfavicon.png" />

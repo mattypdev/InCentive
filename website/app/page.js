@@ -12,6 +12,7 @@ import {
   Plus,
 } from 'lucide-react'
 import Hero from '@/components/Hero'
+import WhoAreYou from '@/components/WhoAreYou'
 import Features from '@/components/Features'
 import CTA from '@/components/CTA'
 import FAQ from '@/components/FAQ'
@@ -115,6 +116,7 @@ export default function Home() {
   return (
     <>
       <Hero />
+      <WhoAreYou />
 
       <Features />
 
