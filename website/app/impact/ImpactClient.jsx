@@ -3,20 +3,23 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { MEDIA, ARTICLES } from './impactData'
 
+const TV_ITEMS      = MEDIA.filter(m => m.type === 'tv')
+const PODCAST_ITEMS = MEDIA.filter(m => m.type === 'podcast')
+
 function MediaPlayer({ item }) {
   if (!item) return null
-  if (item.type === 'video') {
+  if (item.embedType === 'video') {
     return (
       <video className="ip-player-video" controls preload="metadata" playsInline>
-        <source src={item.src} type="video/mp4" />
+        <source src={item.embed} type="video/mp4" />
       </video>
     )
   }
   return (
     <iframe
       className="ip-player-iframe"
-      src={item.src}
-      title={item.outlet}
+      src={item.embed}
+      title={item.title}
       allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
       loading="lazy"
     />
@@ -24,10 +27,15 @@ function MediaPlayer({ item }) {
 }
 
 export default function ImpactClient({ lessonCount }) {
-  const [activeId, setActiveId] = useState(MEDIA[0].id)
-  const active = MEDIA.find(m => m.id === activeId)
-
+  const [activeId,    setActiveId]   = useState(MEDIA[0].id)
+  const [showTV,      setShowTV]     = useState(true)
+  const [showPodcast, setShowPodcast] = useState(true)
   const [featuredIdx, setFeaturedIdx] = useState(0)
+
+  const visibleItems = MEDIA.filter(m =>
+    (m.type === 'tv' && showTV) || (m.type === 'podcast' && showPodcast)
+  )
+  const active = visibleItems.find(m => m.id === activeId) ?? visibleItems[0] ?? null
 
   return (
     <>
@@ -82,44 +90,71 @@ export default function ImpactClient({ lessonCount }) {
       {/* ── 3. Watch and listen ── */}
       <section className="ip-media-section section" id="media">
         <div className="container">
-          <p className="ip-eyebrow">Watch and listen</p>
-          <h2 className="ip-section-heading">On TV and on air</h2>
+
+          {/* Heading + filter controls */}
+          <div className="ip-media-header">
+            <div className="ip-media-heading-block">
+              <p className="ip-eyebrow">Watch and listen</p>
+              <h2 className="ip-section-heading">On TV and on air</h2>
+            </div>
+            <div className="ip-filter-wrap" role="group" aria-label="Filter appearances">
+              <span className="ip-filter-label">Filter by</span>
+              <label className="ip-filter-check">
+                <input type="checkbox" checked={showTV} onChange={() => setShowTV(v => !v)} />
+                TV news
+              </label>
+              <label className="ip-filter-check">
+                <input type="checkbox" checked={showPodcast} onChange={() => setShowPodcast(v => !v)} />
+                Podcasts
+              </label>
+            </div>
+          </div>
+
           <div className="ip-media-layout">
+
+            {/* Left: player */}
             <div className="ip-media-left">
               <div className="ip-player-box">
-                <MediaPlayer key={activeId} item={active} />
+                <MediaPlayer key={active?.id} item={active} />
               </div>
               <div className="ip-player-label">
-                <span className="ip-type-badge">{active.type === 'video' ? 'TV' : 'Podcast'}</span>
-                <span className="ip-player-outlet">{active.outlet}</span>
+                <span className="ip-type-badge">
+                  {active?.embedType === 'video' ? 'TV' : 'Podcast'}
+                </span>
+                <span className="ip-player-outlet">{active?.title}</span>
               </div>
             </div>
 
+            {/* Right: 2-column selector grid */}
             <div className="mg-list-wrap">
-            <ul className="mg-list">
-              {MEDIA.map(item => {
-                const isActive = item.id === activeId
-                return (
-                  <li key={item.id}>
-                    <button
-                      type="button"
-                      className={`mg-btn${isActive ? ' mg-btn--active' : ''}`}
-                      onClick={() => setActiveId(item.id)}
-                    >
-                      <span className="mg-btn-check" aria-hidden="true">✓</span>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={item.thumb}
-                        alt={item.name}
-                        className={`mg-btn-logo${item.thumbDark ? ' mg-btn-logo--dark' : ''}`}
-                      />
-                      <span className="mg-btn-name">{item.name}</span>
-                    </button>
-                  </li>
-                )
-              })}
-            </ul>
+              <ul className="mg-list mg-list--grid">
+                {visibleItems.map(item => {
+                  const isActive = item.id === active?.id
+                  return (
+                    <li key={item.id}>
+                      <button
+                        type="button"
+                        className={`mg-btn${isActive ? ' mg-btn--active' : ''}`}
+                        onClick={() => setActiveId(item.id)}
+                      >
+                        <span className="mg-btn-check" aria-hidden="true">✓</span>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={item.thumbnail}
+                          alt={item.title}
+                          className={`mg-btn-logo${item.thumbnailDark ? ' mg-btn-logo--dark' : ''}`}
+                        />
+                        <span className="mg-btn-name">{item.title}</span>
+                      </button>
+                    </li>
+                  )
+                })}
+                {visibleItems.length === 0 && (
+                  <li className="mg-list-empty">No items match the selected filters.</li>
+                )}
+              </ul>
             </div>
+
           </div>
         </div>
       </section>
@@ -130,7 +165,6 @@ export default function ImpactClient({ lessonCount }) {
           <p className="ip-eyebrow">In the press</p>
           <h2 className="ip-section-heading">What people are writing</h2>
 
-          {/* Always render in original order; CSS handles layout per breakpoint */}
           <div className="ip-press-list">
             {ARTICLES.map((a, i) => {
               const isActive = i === featuredIdx

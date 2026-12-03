@@ -9,6 +9,12 @@
   flex-direction: column;
   justify-content: center;
   border-bottom: var(--border-width) solid var(--foreground);
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--foreground) 10%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--foreground) 10%, transparent) 1px, transparent 1px),
+    linear-gradient(color-mix(in srgb, var(--foreground) 5%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--foreground) 5%, transparent) 1px, transparent 1px);
+  background-size: 112px 112px, 112px 112px, 28px 28px, 28px 28px;
 }
 
 .hero-inner {
@@ -87,6 +93,18 @@
 .hero-visual {
   display: flex;
   justify-content: center;
+}
+
+.hero-coin {
+  width: 100%;
+  max-width: 620px;
+  margin-inline: auto;
+}
+
+@media (max-width: 700px) {
+  .hero-coin {
+    max-width: 400px;
+  }
 }
 
 .hero-lesson-wrap {

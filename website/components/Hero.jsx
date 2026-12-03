@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { ArrowRight, HandHeart } from 'lucide-react'
-import HeroLesson from './HeroLesson'
+import IncentiveCoin from './IncentiveCoin'
 import './Hero.css'
 import './Button.css'
 
@@ -54,9 +54,7 @@ export default function Hero() {
         </div>
 
         <div className="hero-visual">
-          <div className="hero-lesson-wrap">
-            <HeroLesson />
-          </div>
+          <IncentiveCoin className="hero-coin" />
         </div>
       </div>
     </section>
