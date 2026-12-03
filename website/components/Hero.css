@@ -40,6 +40,7 @@
 .hero {
   position: relative;
   padding-block: 100px;
+  min-height: calc(100dvh - 72px - 130px);
   display: flex;
   flex-direction: column;
   justify-content: center;
