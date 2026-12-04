@@ -15,6 +15,7 @@ import Hero from '@/components/Hero'
 import WhoAreYou from '@/components/WhoAreYou'
 import Features from '@/components/Features'
 import CTA from '@/components/CTA'
+import ScrollJar from '@/components/ScrollJar'
 import FAQ from '@/components/FAQ'
 import { levels, allUnits } from '@/data/levels'
 import { chapters } from '@/data/chapters'
@@ -253,6 +254,7 @@ export default function Home() {
       </section>
 
       <CTA />
+      <ScrollJar />
     </>
   )
 }
