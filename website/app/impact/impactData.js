@@ -64,6 +64,14 @@ export const MEDIA = [
 // Sorted: dated newest first, undated last
 export const ARTICLES = [
   {
+    outlet: 'How to Change the World',
+    logo: '/htctw-ep215.png',
+    image: '/htctw-ep215.png',
+    title: 'How Two Students Are Changing Financial Education',
+    date: 'December 3, 2026',
+    href: 'https://javelina.co/podcast/ep-215-how-two-students-are-changing-financial-education-sathvik-vadlakunta-matthew-park/',
+  },
+  {
     outlet: 'KOLO 8 News Now',
     logo: '/kolo8.png',
     image: '/kolo8-interview.jpg',
