@@ -65,7 +65,7 @@ export const MEDIA = [
 export const ARTICLES = [
   {
     outlet: 'How to Change the World',
-    logo: '/htctw-ep215.png',
+    logo: '/javelina-logo.png',
     image: '/htctw-ep215.png',
     title: 'How Two Students Are Changing Financial Education',
     date: 'December 3, 2026',
