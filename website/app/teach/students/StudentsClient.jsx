@@ -1,15 +1,16 @@
 'use client'
-import { useState, useTransition } from 'react'
+import { useState } from 'react'
 import Link from 'next/link'
-import { Copy, Users } from 'lucide-react'
+import { Copy, Users, Eye, EyeOff } from 'lucide-react'
 import { addStudentsByName, renameClass, inviteCoTeacher } from '@/app/actions/teach'
 import { useRouter } from 'next/navigation'
 import { scoreClass, scoreLabel, avatarColor } from '@/lib/teachUtils'
 
 export default function StudentsClient({ activeClass, students, coTeachers }) {
   const router = useRouter()
-  const [isPending, startTransition] = useTransition()
 
+  const [isAdding, setIsAdding] = useState(false)
+  const [isSaving, setIsSaving] = useState(false)
   const [search, setSearch] = useState('')
   const [showAll, setShowAll] = useState(false)
   const [namesInput, setNamesInput] = useState('')
@@ -19,6 +20,8 @@ export default function StudentsClient({ activeClass, students, coTeachers }) {
   const [addError, setAddError] = useState('')
   const [addSuccess, setAddSuccess] = useState('')
   const [newCredentials, setNewCredentials] = useState(null) // [{name, username, pin}]
+  const [credentialsHidden, setCredentialsHidden] = useState(false)
+  const [credentialsCopied, setCredentialsCopied] = useState(false)
   const [renameSuccess, setRenameSuccess] = useState(false)
   const [inviteMsg, setInviteMsg] = useState('')
 
@@ -38,36 +41,52 @@ export default function StudentsClient({ activeClass, students, coTeachers }) {
     })
   }
 
-  function handleAddStudents() {
+  async function handleAddStudents() {
     setAddError('')
     setAddSuccess('')
     setNewCredentials(null)
+    setCredentialsHidden(false)
     const names = namesInput.split('\n').filter(n => n.trim())
     if (!names.length) return
-    startTransition(async () => {
+    setIsAdding(true)
+    try {
       const result = await addStudentsByName(activeClass.id, names)
       if (result.error) { setAddError(result.error); return }
       setAddSuccess(`Added ${result.added} student${result.added !== 1 ? 's' : ''}!`)
       setNewCredentials(result.credentials ?? null)
       setNamesInput('')
       router.refresh()
-    })
+    } finally {
+      setIsAdding(false)
+    }
   }
 
-  function handleRename() {
+  async function handleRename() {
     if (!newClassName.trim()) return
-    startTransition(async () => {
+    setIsSaving(true)
+    try {
       const result = await renameClass(activeClass.id, newClassName.trim())
       if (!result.error) { setRenameSuccess(true); router.refresh() }
-    })
+    } finally {
+      setIsSaving(false)
+    }
   }
 
-  function handleInviteCoTeacher() {
+  async function handleInviteCoTeacher() {
     if (!coTeacherEmail.trim()) return
-    startTransition(async () => {
+    try {
       const result = await inviteCoTeacher(activeClass.id, coTeacherEmail.trim())
       setInviteMsg(result.error ?? 'Invite sent!')
       setCoTeacherEmail('')
+    } catch {}
+  }
+
+  function copyAllCredentials() {
+    if (!newCredentials?.length) return
+    const text = newCredentials.map(c => `${c.name}\t${c.username}\t${c.pin}`).join('\n')
+    navigator.clipboard.writeText(text).then(() => {
+      setCredentialsCopied(true)
+      setTimeout(() => setCredentialsCopied(false), 2000)
     })
   }
 
@@ -143,7 +162,7 @@ export default function StudentsClient({ activeClass, students, coTeachers }) {
                         </td>
                         <td style={{ color: 'var(--t-mute)', fontSize: 13 }}>
                           {s.hasJoined ? formatLastActive(s.lastActiveDaysAgo) : (
-                            <span className="t-chip off">Not joined</span>
+                            <span className="t-chip off">Not signed in yet</span>
                           )}
                         </td>
                         <td style={{ fontWeight: 600, fontSize: 13 }}>{s.lessonsCount}</td>
@@ -204,52 +223,67 @@ export default function StudentsClient({ activeClass, students, coTeachers }) {
             {addError && (
               <div style={{ background: '#FFE4E6', borderRadius: 8, padding: '6px 10px', fontSize: 12, color: '#B91C1C', marginTop: 6 }}>{addError}</div>
             )}
-            {addSuccess && (
-              <div style={{ background: '#DCFCE7', borderRadius: 8, padding: '6px 10px', fontSize: 12, color: '#166534', marginTop: 6 }}>{addSuccess}</div>
-            )}
             <button
               className="t-btn"
               style={{ width: '100%', marginTop: 10, justifyContent: 'center' }}
               onClick={handleAddStudents}
-              disabled={isPending || namesCount === 0}
+              disabled={isAdding || namesCount === 0}
             >
-              {isPending ? 'Adding…' : `Add ${namesCount > 0 ? namesCount : ''} student${namesCount !== 1 ? 's' : ''}`}
+              {isAdding ? 'Adding…' : `Add ${namesCount > 0 ? namesCount : ''} student${namesCount !== 1 ? 's' : ''}`}
             </button>
           </div>
 
-          {/* Credential sheet — shown once after adding */}
+          {/* Sign-in details — shown once after adding */}
           {newCredentials?.length > 0 && (
-            <div className="t-card" style={{ background: '#FFFBEB', border: '2px solid #F59E0B' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+            <div className="t-card" style={{ background: '#F0FDF4', border: '2px solid #22C55E' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 10 }}>
                 <div>
-                  <div style={{ fontWeight: 700, fontSize: 14 }}>Student sign-in info</div>
-                  <div style={{ fontSize: 12, color: 'var(--t-mute)', marginTop: 2 }}>Give these to students. They sign in at <strong>incentivefinance.org/join</strong> using their username + PIN.</div>
+                  <div style={{ fontWeight: 700, fontSize: 14, color: '#15803D' }}>
+                    {addSuccess || `Added ${newCredentials.length} student${newCredentials.length !== 1 ? 's' : ''}!`}
+                  </div>
+                  <div style={{ fontSize: 12, color: 'var(--t-mute)', marginTop: 2 }}>
+                    Sign-in details — share these with students. They log in at <strong>incentivefinance.org/join</strong>.
+                  </div>
                 </div>
-                <button className="t-btn ghost sm" onClick={() => setNewCredentials(null)} style={{ flexShrink: 0 }}>Dismiss</button>
               </div>
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
-                <thead>
-                  <tr style={{ borderBottom: '1.5px solid #F59E0B' }}>
-                    <th style={{ textAlign: 'left', padding: '4px 8px', fontWeight: 700, fontSize: 11, color: 'var(--t-mute)' }}>Name</th>
-                    <th style={{ textAlign: 'left', padding: '4px 8px', fontWeight: 700, fontSize: 11, color: 'var(--t-mute)' }}>Username</th>
-                    <th style={{ textAlign: 'left', padding: '4px 8px', fontWeight: 700, fontSize: 11, color: 'var(--t-mute)' }}>PIN</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {newCredentials.map((c, i) => (
-                    <tr key={i} style={{ borderBottom: '1px solid #FDE68A' }}>
-                      <td style={{ padding: '6px 8px', fontWeight: 600 }}>{c.name}</td>
-                      <td style={{ padding: '6px 8px', fontFamily: 'monospace', fontSize: 12 }}>{c.username}</td>
-                      <td style={{ padding: '6px 8px', fontFamily: 'monospace', fontSize: 14, fontWeight: 700, letterSpacing: 2 }}>{c.pin}</td>
+
+              {!credentialsHidden && (
+                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, marginBottom: 10 }}>
+                  <thead>
+                    <tr style={{ borderBottom: '1.5px solid #BBF7D0' }}>
+                      <th style={{ textAlign: 'left', padding: '4px 8px', fontWeight: 700, fontSize: 11, color: 'var(--t-mute)' }}>Name</th>
+                      <th style={{ textAlign: 'left', padding: '4px 8px', fontWeight: 700, fontSize: 11, color: 'var(--t-mute)' }}>Username</th>
+                      <th style={{ textAlign: 'left', padding: '4px 8px', fontWeight: 700, fontSize: 11, color: 'var(--t-mute)' }}>PIN</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {newCredentials.map((c, i) => (
+                      <tr key={i} style={{ borderBottom: '1px solid #DCFCE7' }}>
+                        <td style={{ padding: '6px 8px', fontWeight: 600 }}>{c.name}</td>
+                        <td style={{ padding: '6px 8px', fontFamily: 'monospace', fontSize: 12 }}>{c.username}</td>
+                        <td style={{ padding: '6px 8px', fontFamily: 'monospace', fontSize: 14, fontWeight: 700, letterSpacing: 2 }}>{c.pin}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+
+              <div style={{ display: 'flex', gap: 8 }}>
+                <button className="t-btn sm" style={{ flex: 1, justifyContent: 'center' }} onClick={copyAllCredentials}>
+                  <Copy size={13} />
+                  {credentialsCopied ? 'Copied!' : 'Copy all'}
+                </button>
+                <button className="t-btn ghost sm" onClick={() => setCredentialsHidden(v => !v)}>
+                  {credentialsHidden ? <Eye size={13} /> : <EyeOff size={13} />}
+                  {credentialsHidden ? 'Show' : 'Hide'}
+                </button>
+                <button className="t-btn ghost sm" onClick={() => setNewCredentials(null)}>Dismiss</button>
+              </div>
             </div>
           )}
 
           {/* Class settings card */}
-          <div className="t-card">
+          <div className="t-card" id="class-settings">
             <div className="t-card-label" style={{ marginBottom: 12 }}>Class settings</div>
 
             {/* Co-teacher */}
@@ -268,7 +302,7 @@ export default function StudentsClient({ activeClass, students, coTeachers }) {
                   value={coTeacherEmail}
                   onChange={e => setCoTeacherEmail(e.target.value)}
                 />
-                <button className="t-btn sm" onClick={handleInviteCoTeacher} disabled={isPending}>Invite</button>
+                <button className="t-btn sm" onClick={handleInviteCoTeacher}>Invite</button>
               </div>
               {inviteMsg && <div style={{ fontSize: 12, color: 'var(--t-mute)', marginTop: 4 }}>{inviteMsg}</div>}
             </div>
@@ -283,7 +317,7 @@ export default function StudentsClient({ activeClass, students, coTeachers }) {
                   value={newClassName}
                   onChange={e => setNewClassName(e.target.value)}
                 />
-                <button className="t-btn sm" onClick={handleRename} disabled={isPending}>
+                <button className="t-btn sm" onClick={handleRename} disabled={isSaving}>
                   {renameSuccess ? 'Saved!' : 'Rename'}
                 </button>
               </div>

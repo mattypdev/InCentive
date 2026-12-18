@@ -77,6 +77,13 @@ export default async function ProgressPage({ searchParams }) {
     }
   }
 
+  // Check if any assignments exist
+  const { count: assignmentCount } = await supabase
+    .from('assignments')
+    .select('id', { count: 'exact', head: true })
+    .eq('group_id', activeClass.id)
+    .eq('is_draft', false)
+
   // Group units by island
   const { data: islands } = await supabase.from('islands').select('slug, title, sort').order('sort')
   const islandMap = {}
@@ -93,7 +100,7 @@ export default async function ProgressPage({ searchParams }) {
         <div className="t-hrow">
           <div>
             <h1>Progress</h1>
-            <p className="t-sub">{activeClass.period ? `${activeClass.period} · ` : ''}{activeClass.name} · {students.length} students</p>
+            <p className="t-sub">{activeClass.period ? `${activeClass.period} · ` : ''}{activeClass.name} · {students.length} student{students.length !== 1 ? 's' : ''}</p>
           </div>
         </div>
 
@@ -105,6 +112,80 @@ export default async function ProgressPage({ searchParams }) {
               <Link href={`/teach/students${q}`} className="t-btn">Add students</Link>
             </div>
           </div>
+        ) : !assignmentCount ? (
+          /* Students exist but nothing assigned yet */
+          <>
+            <div className="t-card" style={{ marginBottom: 16 }}>
+              <div style={{ marginBottom: 14 }}>
+                <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 6 }}>No assignments yet</div>
+                <p style={{ fontSize: 13, color: 'var(--t-mute)', marginBottom: 14 }}>
+                  Assign lessons to see scores fill in here. Start with The Basics — it's the perfect first unit.
+                </p>
+                <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                  <Link href={`/teach/assignments/new${q}&island=the-basics`} className="t-btn sm">
+                    Assign The Basics, Unit 1
+                  </Link>
+                  <Link href={`/teach/assignments/new${q}`} className="t-btn ghost sm">
+                    Pick other lessons
+                  </Link>
+                </div>
+              </div>
+            </div>
+
+            {/* Faded grid preview */}
+            <div className="t-card" style={{ padding: 0, opacity: 0.35, pointerEvents: 'none', userSelect: 'none' }} aria-hidden="true">
+              <div className="t-pgrid" style={{ padding: '0 4px 8px' }}>
+                <table>
+                  <thead>
+                    <tr>
+                      <th className="name-col" style={{ paddingLeft: 10 }}>Student</th>
+                      {islandList.slice(0, 3).map(isl => (
+                        isl.units.slice(0, 2).map(u => (
+                          <th key={u.id}>{u.title.length > 9 ? u.title.slice(0, 8) + '…' : u.title}</th>
+                        ))
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {students.slice(0, 5).map(s => (
+                      <tr key={s.id}>
+                        <td className="name-col">
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600 }}>
+                            <div className="t-avatar" style={{ background: avatarColor(s.id), width: 24, height: 24, fontSize: 10 }}>
+                              {s.name.split(' ').map(w => w[0] ?? '').join('').slice(0,2).toUpperCase()}
+                            </div>
+                            {s.name}
+                          </div>
+                        </td>
+                        {islandList.slice(0, 3).map(isl => (
+                          isl.units.slice(0, 2).map(u => (
+                            <td key={u.id} className="pgrid-cell m0">—</td>
+                          ))
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            {/* Score key */}
+            <div style={{ display: 'flex', gap: 16, marginTop: 12, fontSize: 12, flexWrap: 'wrap', alignItems: 'center' }}>
+              <span style={{ fontWeight: 700, color: 'var(--t-mute)' }}>Score key:</span>
+              {[
+                { label: '≥90%', cls: 'm4' },
+                { label: '70–89%', cls: 'm3' },
+                { label: '50–69%', cls: 'm2' },
+                { label: '<50%', cls: 'm1' },
+                { label: 'Not started', cls: 'm0' },
+              ].map(k => (
+                <div key={k.cls} style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                  <span className={`m ${k.cls}`} style={{ minWidth: 28, height: 20, fontSize: 10 }}>{k.label === 'Not started' ? '—' : ''}</span>
+                  <span style={{ color: 'var(--t-mute)' }}>{k.label}</span>
+                </div>
+              ))}
+            </div>
+          </>
         ) : (
           <>
             <div className="t-card" style={{ padding: 0 }}>
@@ -126,7 +207,7 @@ export default async function ProgressPage({ searchParams }) {
                     {students.map(s => (
                       <tr key={s.id}>
                         <td className="name-col">
-                          <Link href={`/teach/progress/${s.id}${q}`} style={{ color: 'var(--t-ink)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 8, textDecoration: 'none' }}>
+                          <Link href={`/teach/progress/${s.id}${q}`} style={{ color: 'var(--t-teal)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 8, textDecoration: 'none' }}>
                             <div className="t-avatar" style={{ background: avatarColor(s.id), width: 24, height: 24, fontSize: 10 }}>
                               {s.name.split(' ').map(w => w[0] ?? '').join('').slice(0,2).toUpperCase()}
                             </div>
@@ -150,7 +231,7 @@ export default async function ProgressPage({ searchParams }) {
               </div>
             </div>
 
-            {/* Legend */}
+            {/* Legend — once */}
             <div style={{ display: 'flex', gap: 16, marginTop: 12, fontSize: 12, flexWrap: 'wrap', alignItems: 'center' }}>
               <span style={{ fontWeight: 700, color: 'var(--t-mute)' }}>Score key:</span>
               {[
@@ -161,7 +242,7 @@ export default async function ProgressPage({ searchParams }) {
                 { label: 'Not started', cls: 'm0' },
               ].map(k => (
                 <div key={k.cls} style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                  <span className={`m ${k.cls}`} style={{ minWidth: 28, height: 20, fontSize: 10 }}>{k.label === 'Not started' ? '—' : k.label}</span>
+                  <span className={`m ${k.cls}`} style={{ minWidth: 28, height: 20, fontSize: 10 }}>{k.label === 'Not started' ? '—' : ''}</span>
                   <span style={{ color: 'var(--t-mute)' }}>{k.label}</span>
                 </div>
               ))}

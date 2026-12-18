@@ -1,7 +1,7 @@
 'use client'
 import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import { useRouter, usePathname } from 'next/navigation'
 import { Menu, X, LogIn, LogOut, ChevronDown, User, TrendingUp, Settings, Trophy } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import CoinBadge from '@/components/CoinBadge'
@@ -64,11 +64,15 @@ export default function Navbar() {
   const prevStreakRef = useRef(null)
   const { currentUser, profile, streak, logOut, openLogin } = useAuth()
   const router = useRouter()
+  const pathname = usePathname()
   const userMenuRef = useRef(null)
 
-  const displayName = profile?.first_name ?? currentUser?.email?.split('@')[0] ?? ''
+  const isTeacher = !!profile?.is_teacher
+  const isOnTeachPages = pathname?.startsWith('/teach')
+
+  const displayName = profile?.first_name ?? profile?.name ?? currentUser?.email?.split('@')[0] ?? ''
   const truncatedName = displayName.length > 12 ? displayName.slice(0, 12) + '…' : displayName
-  const roleLine = profile?.is_teacher ? 'Teacher' : 'Student'
+  const roleLine = isTeacher ? 'Teacher' : 'Student'
   const fullName = profile?.name ?? displayName
 
   useEffect(() => {
@@ -142,9 +146,13 @@ export default function Navbar() {
           <li key="/learn">
             <Link href="/learn" onClick={() => setOpen(false)}>Learn</Link>
           </li>
-          {profile?.is_teacher && (
+          {isTeacher && (
             <li key="/teach">
-              <Link href="/teach" onClick={() => setOpen(false)}>Classes</Link>
+              <Link
+                href="/teach"
+                onClick={() => setOpen(false)}
+                className={isOnTeachPages ? 'navbar-link--active' : ''}
+              >Teach</Link>
             </li>
           )}
           {links.map(({ label, href }) => (
@@ -157,23 +165,27 @@ export default function Navbar() {
         <div className="navbar-actions">
           {currentUser ? (
             <>
-              <div className="navbar-xp" data-tooltip="This is your XP, you earn it every time you complete a lesson">
-                <span className="navbar-xp-icon-wrap"></span>
-                <span className="navbar-xp-count">{xpCount}</span>
-              </div>
-              <div className="navbar-cents" data-tooltip="This is how many cents you've earned">
-                <CoinBadge size={24} drop="1px 1px 0" />
-                <span className="navbar-cents-count">{coinCount}</span>
-              </div>
-              <div
-                className={`navbar-streak${streakCount === 0 ? ' navbar-streak--cold' : streakCount >= 7 ? ' navbar-streak--fire' : ''}`}
-                data-tooltip={streakCount === 0 ? 'Complete a lesson to start your streak' : `${streakCount}-day streak — keep it going!`}
-              >
-                <span className="navbar-streak-flame">
-                  <StreakFlame count={streak} state={flameState} />
-                </span>
-                <span className="navbar-streak-count">{streakCount}</span>
-              </div>
+              {!isTeacher && (
+                <>
+                  <div className="navbar-xp" data-tooltip="This is your XP, you earn it every time you complete a lesson">
+                    <span className="navbar-xp-icon-wrap"></span>
+                    <span className="navbar-xp-count">{xpCount}</span>
+                  </div>
+                  <div className="navbar-cents" data-tooltip="This is how many cents you've earned">
+                    <CoinBadge size={24} drop="1px 1px 0" />
+                    <span className="navbar-cents-count">{coinCount}</span>
+                  </div>
+                  <div
+                    className={`navbar-streak${streakCount === 0 ? ' navbar-streak--cold' : streakCount >= 7 ? ' navbar-streak--fire' : ''}`}
+                    data-tooltip={streakCount === 0 ? 'Complete a lesson to start your streak' : `${streakCount}-day streak — keep it going!`}
+                  >
+                    <span className="navbar-streak-flame">
+                      <StreakFlame count={streak} state={flameState} />
+                    </span>
+                    <span className="navbar-streak-count">{streakCount}</span>
+                  </div>
+                </>
+              )}
 
               {/* Profile pill */}
               <div className="navbar-profile-wrap" ref={userMenuRef}>
@@ -203,12 +215,16 @@ export default function Navbar() {
                     <button className="navbar-profile-menu-item" role="menuitem" onClick={() => closeMenu('/settings')}>
                       <User size={14} strokeWidth={2} /> Profile
                     </button>
-                    <button className="navbar-profile-menu-item" role="menuitem" onClick={() => closeMenu('/progress')}>
-                      <TrendingUp size={14} strokeWidth={2} /> My progress
-                    </button>
-                    <button className="navbar-profile-menu-item" role="menuitem" onClick={() => closeMenu('/leaderboard')}>
-                      <Trophy size={14} strokeWidth={2} /> Leaderboard
-                    </button>
+                    {!isTeacher && (
+                      <button className="navbar-profile-menu-item" role="menuitem" onClick={() => closeMenu('/progress')}>
+                        <TrendingUp size={14} strokeWidth={2} /> My progress
+                      </button>
+                    )}
+                    {!isTeacher && (
+                      <button className="navbar-profile-menu-item" role="menuitem" onClick={() => closeMenu('/leaderboard')}>
+                        <Trophy size={14} strokeWidth={2} /> Leaderboard
+                      </button>
+                    )}
                     <button className="navbar-profile-menu-item" role="menuitem" onClick={() => closeMenu('/settings')}>
                       <Settings size={14} strokeWidth={2} /> Settings
                     </button>
@@ -245,7 +261,7 @@ export default function Navbar() {
         </div>
 
         <div className="navbar-end">
-          {currentUser ? (
+          {currentUser && !isTeacher ? (
             <>
               <div className="navbar-xp navbar-xp--mobile" title="Your XP" aria-hidden="true">
                 <span className="navbar-xp-icon-wrap"></span>
@@ -256,12 +272,12 @@ export default function Navbar() {
                 <span className="navbar-cents-count">{coinCount}</span>
               </div>
             </>
-          ) : (
+          ) : !currentUser ? (
             <button className="btn btn-primary navbar-cta--mobile" onClick={openLogin}>
               <span className="btn-label">Log in</span>
               <span className="btn-icon-badge"><LogIn size={15} strokeWidth={2.5} /></span>
             </button>
-          )}
+          ) : null}
           <button
             className="navbar-toggle"
             aria-label={open ? 'Close menu' : 'Open menu'}
@@ -279,17 +295,21 @@ export default function Navbar() {
             <li key="/learn">
               <Link href="/learn" onClick={() => setOpen(false)}>Learn</Link>
             </li>
-            {profile?.is_teacher && (
+            {isTeacher && (
               <li key="/teach">
-                <Link href="/teach" onClick={() => setOpen(false)}>Classes</Link>
+                <Link href="/teach" onClick={() => setOpen(false)}>Teach</Link>
               </li>
             )}
-            <li key="/progress">
-              <Link href="/progress" onClick={() => setOpen(false)}>My progress</Link>
-            </li>
-            <li key="/leaderboard">
-              <Link href="/leaderboard" onClick={() => setOpen(false)}>Leaderboard</Link>
-            </li>
+            {!isTeacher && (
+              <li key="/progress">
+                <Link href="/progress" onClick={() => setOpen(false)}>My progress</Link>
+              </li>
+            )}
+            {!isTeacher && (
+              <li key="/leaderboard">
+                <Link href="/leaderboard" onClick={() => setOpen(false)}>Leaderboard</Link>
+              </li>
+            )}
             {links.map(({ label, href }) => (
               <li key={href}>
                 <Link href={href} onClick={() => setOpen(false)}>{label}</Link>
@@ -298,20 +318,24 @@ export default function Navbar() {
           </ul>
           {currentUser ? (
             <div className="navbar-mobile-bottom">
-              <div className="navbar-xp">
-                <span className="navbar-xp-icon-wrap"></span>
-                <span className="navbar-xp-count">{xp}</span>
-              </div>
-              <div className="navbar-cents">
-                <CoinBadge size={24} drop="1px 1px 0" />
-                <span className="navbar-cents-count">{coins}</span>
-              </div>
-              <div className={`navbar-streak${streak === 0 ? ' navbar-streak--cold' : streak >= 7 ? ' navbar-streak--fire' : ''}`}>
-                <span className="navbar-streak-flame">
-                  <StreakFlame count={streak} state={flameState} />
-                </span>
-                <span className="navbar-streak-count">{streak}</span>
-              </div>
+              {!isTeacher && (
+                <>
+                  <div className="navbar-xp">
+                    <span className="navbar-xp-icon-wrap"></span>
+                    <span className="navbar-xp-count">{xp}</span>
+                  </div>
+                  <div className="navbar-cents">
+                    <CoinBadge size={24} drop="1px 1px 0" />
+                    <span className="navbar-cents-count">{coins}</span>
+                  </div>
+                  <div className={`navbar-streak${streak === 0 ? ' navbar-streak--cold' : streak >= 7 ? ' navbar-streak--fire' : ''}`}>
+                    <span className="navbar-streak-flame">
+                      <StreakFlame count={streak} state={flameState} />
+                    </span>
+                    <span className="navbar-streak-count">{streak}</span>
+                  </div>
+                </>
+              )}
               <button className="btn btn-secondary" onClick={handleLogOut} style={{ flex: 1, justifyContent: 'center' }}>
                 <span className="btn-label">Log out</span>
                 <span className="btn-icon-badge"><LogOut size={16} strokeWidth={2.5} /></span>

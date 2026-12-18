@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import TeachShell from './TeachShell'
+import TeachGreeting from './TeachGreeting'
 import { Plus, Users } from 'lucide-react'
 import CopyButton from './CopyButton'
 import { relativeTime, scoreClass, scoreLabel, avatarColor } from '@/lib/teachUtils'
@@ -166,9 +167,6 @@ export default async function TeachHome({ searchParams }) {
       }
     })
 
-  // Greeting
-  const h = now.getHours()
-  const greet = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'
   const todayStr = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })
 
   return (
@@ -178,10 +176,10 @@ export default async function TeachHome({ searchParams }) {
 
         {/* Header */}
         <div className="t-hrow">
-          <div>
-            <h1>{greet}{teacherProfile?.first_name ? `, ${teacherProfile.first_name}` : ''}</h1>
-            <p className="t-sub">{todayStr} · {activeClass.period ? `${activeClass.period} · ` : ''}{studentCount} students</p>
-          </div>
+          <TeachGreeting
+            name={teacherProfile?.first_name}
+            dateLine={`${todayStr} · ${activeClass.period ? `${activeClass.period} · ` : ''}${studentCount} student${studentCount !== 1 ? 's' : ''}`}
+          />
           <div className="t-spacer" />
           <Link href={`/teach/assignments/new?class=${activeClass.id}`} className="t-btn">
             <Plus size={16} />
@@ -441,8 +439,8 @@ function FirstRun({ activeClass, teacherName, classId }) {
         <div className="t-dashed-card" style={{ marginTop: 8 }}>
           <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 8, color: 'var(--t-ink)' }}>What you'll see after this</div>
           <ul style={{ margin: 0, paddingLeft: 20, lineHeight: 1.7 }}>
-            <li>Live activity feed — who finished what and when</li>
-            <li>KPI cards — active students, average score, lessons done</li>
+            <li>Live activity feed: who finished what and when</li>
+            <li>Class totals: active students, average score, lessons done</li>
             <li>Due-soon progress bars for each assignment</li>
             <li>Needs-attention alerts for struggling or inactive students</li>
           </ul>

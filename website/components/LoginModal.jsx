@@ -129,7 +129,7 @@ function LoginDialog({ onClose }) {
   const headings = {
     student:       { title: 'Log in to learn',          sub: 'Pick up right where your streak left off.' },
     studentPin:    { title: 'Log in with class PIN',     sub: 'Enter the username and PIN your teacher gave you.' },
-    teacher:       { title: 'Teacher sign in',           sub: 'Access your classes, gradebook, and lesson kits.' },
+    teacher:       { title: 'Teacher sign in',           sub: 'Access your classes and gradebook.' },
     teacherSignup: { title: 'Create a teacher account',  sub: 'Set up your classroom and assign lessons.' },
     signup:        { title: 'Create your account',       sub: 'Start building real financial confidence today.' },
   }

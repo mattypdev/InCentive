@@ -837,26 +837,36 @@ export async function addStudentsByName(
     }
 
     const userId = authData.user.id
+    const displayName = `${firstName}${lastInitial ? ' ' + lastInitial + '.' : ''}`
 
-    await Promise.all([
+    const [profileResult, memberResult] = await Promise.all([
       adminClient.from('profiles').upsert({
         id: userId,
         first_name: firstName,
         last_initial: lastInitial || null,
-        name: `${firstName}${lastInitial ? ' ' + lastInitial + '.' : ''}`,
+        name: displayName,
         class_email: email,
         class_pin: pin,
         is_class_account: true,
         consent_status: 'school',
       }, { onConflict: 'id' }),
-      adminClient.from('group_members').insert({
+      adminClient.from('group_members').upsert({
         group_id: groupId,
         user_id: userId,
         role: 'student',
-      }),
+      }, { onConflict: 'group_id,user_id', ignoreDuplicates: false }),
     ])
 
-    credentials.push({ name: `${firstName}${lastInitial ? ' ' + lastInitial + '.' : ''}`, username: `${namePart}.${group.code.toLowerCase()}`, pin })
+    if (memberResult.error) {
+      errors.push(`${name}: could not enroll (${memberResult.error.message})`)
+      continue
+    }
+    if (profileResult.error) {
+      // Profile failed but member row succeeded — still count as added
+      errors.push(`${name}: profile warning (${profileResult.error.message})`)
+    }
+
+    credentials.push({ name: displayName, username: `${namePart}.${group.code.toLowerCase()}`, pin })
     added++
   }
 

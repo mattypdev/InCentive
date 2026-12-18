@@ -15,17 +15,32 @@ const ISLAND_COLORS = {
   'capstone':            '#CCFBF1',
 }
 
-export default function NewAssignmentClient({ groupId, content, students, backHref }) {
+export default function NewAssignmentClient({ groupId, content, students, backHref, initialIsland, preSelectUnitId }) {
   const router = useRouter()
   const [isPending, startTransition] = useTransition()
 
   const [search, setSearch] = useState('')
-  const [openIslands, setOpenIslands] = useState({})
-  const [selectedItems, setSelectedItems] = useState([]) // [{type, id, title, islandSlug}]
-  const [filterIsland, setFilterIsland] = useState(null)
+  // Open the initialIsland accordion by default if one was passed
+  const [openIslands, setOpenIslands] = useState(() =>
+    initialIsland ? { [initialIsland]: true } : {}
+  )
+  // Pre-select the first unit of the initial island if requested
+  const [selectedItems, setSelectedItems] = useState(() => {
+    if (!preSelectUnitId || !initialIsland) return []
+    const isl = content.find(i => i.slug === initialIsland)
+    const unit = isl?.units?.find(u => u.id === preSelectUnitId)
+    if (!unit) return []
+    return [{ type: 'unit', id: unit.id, title: unit.title, islandSlug: initialIsland }]
+  })
+  const [filterIsland, setFilterIsland] = useState(initialIsland ?? null)
 
-  // Right panel state
-  const [title, setTitle] = useState('')
+  // Right panel state — pre-fill title if a unit was pre-selected
+  const [title, setTitle] = useState(() => {
+    if (!preSelectUnitId || !initialIsland) return ''
+    const isl = content.find(i => i.slug === initialIsland)
+    const unit = isl?.units?.find(u => u.id === preSelectUnitId)
+    return unit?.title ?? ''
+  })
   const [assignTo, setAssignTo] = useState('class') // 'class' | 'students'
   const [selectedStudents, setSelectedStudents] = useState([])
   const [opensAt, setOpensAt] = useState('')

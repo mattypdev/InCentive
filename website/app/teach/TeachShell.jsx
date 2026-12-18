@@ -97,7 +97,7 @@ export default async function TeachShell({ activeHref, classId, assignmentCount 
 
       {/* Footer links */}
       <div className="t-side-footer">
-        <Link href={activeClass ? `/teach/students${q}` : '/teach/students'} className="t-nav-link">
+        <Link href={activeClass ? `/teach/students${q}#class-settings` : '/teach/students#class-settings'} className="t-nav-link">
           <Settings size={15} />
           Class settings
         </Link>

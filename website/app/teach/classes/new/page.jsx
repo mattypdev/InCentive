@@ -31,7 +31,6 @@ export default function NewClassPage() {
 
         {/* Greeting */}
         <div style={{ marginBottom: 32, textAlign: 'center' }}>
-          <div style={{ fontSize: 40, marginBottom: 12 }}>🎓</div>
           <h1 style={{
             fontFamily: 'var(--font-heading, Outfit, sans-serif)',
             fontSize: 30,
