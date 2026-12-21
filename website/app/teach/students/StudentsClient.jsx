@@ -130,6 +130,11 @@ export default function StudentsClient({ activeClass, students, coTeachers }) {
                 <h3>No students yet</h3>
                 <p>Add names below or share the join code.</p>
               </div>
+            ) : filtered.length === 0 ? (
+              <div className="t-empty">
+                <p style={{ color: 'var(--t-mute)', marginBottom: 10 }}>No students match "{search}"</p>
+                <button className="t-btn ghost sm" onClick={() => setSearch('')}>Clear</button>
+              </div>
             ) : (
               <>
                 <table className="t-table">

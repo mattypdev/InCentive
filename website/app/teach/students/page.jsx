@@ -1,29 +1,22 @@
 import { redirect } from 'next/navigation'
-import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import TeachShell from '../TeachShell'
 import StudentsClient from './StudentsClient'
+import { getTeacherUser, getTeacherClasses, resolveClass } from '../teachCache'
 
 export const metadata = { title: 'Students · Incentive Teach' }
 
 export default async function StudentsPage({ searchParams }) {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  console.time('[teach/students] total')
+  const user = await getTeacherUser()
   if (!user) redirect('/login?next=/teach/students')
 
   const params = await searchParams
   const classId = params?.class
 
-  const { data: classes } = await supabase
-    .from('groups')
-    .select('id, name, code, period')
-    .eq('owner_id', user.id)
-    .eq('kind', 'class')
-    .is('archived_at', null)
-    .order('created_at', { ascending: false })
-
+  const classes = await getTeacherClasses(user.id)
   if (!classes?.length) redirect('/teach/classes/new')
-  const activeClass = classId ? classes.find(c => c.id === classId) : classes[0]
+  const activeClass = resolveClass(classes, classId)
   if (!activeClass) redirect('/teach/classes/new')
 
   // Load members (admin bypasses gm_self RLS)
@@ -74,6 +67,7 @@ export default async function StudentsPage({ searchParams }) {
   // Co-teachers
   const coTeachers = (members ?? []).filter(m => m.role === 'co_teacher')
 
+  console.timeEnd('[teach/students] total')
   return (
     <div className="teach-layout">
       <TeachShell activeHref="/teach/students" classId={activeClass.id} />

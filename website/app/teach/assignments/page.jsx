@@ -5,42 +5,48 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import TeachShell from '../TeachShell'
 import { Plus } from 'lucide-react'
 import { scoreClass } from '@/lib/teachUtils'
+import { getTeacherUser, getTeacherClasses, resolveClass } from '../teachCache'
 
 export const metadata = { title: 'Assignments · Incentive Teach' }
 
 export default async function AssignmentsPage({ searchParams }) {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  console.time('[teach/assignments] total')
+  const user = await getTeacherUser()
   if (!user) redirect('/login?next=/teach/assignments')
 
   const params = await searchParams
   const classId = params?.class
   const tab = params?.tab ?? 'active'
 
-  // Resolve active class
-  const { data: classes } = await supabase
-    .from('groups')
-    .select('id, name, code, period')
-    .eq('owner_id', user.id)
-    .eq('kind', 'class')
-    .is('archived_at', null)
-    .order('created_at', { ascending: false })
-
+  const classes = await getTeacherClasses(user.id)
   if (!classes?.length) redirect('/teach/classes/new')
-  const activeClass = classId ? classes.find(c => c.id === classId) : classes[0]
+  const activeClass = resolveClass(classes, classId)
   if (!activeClass) redirect('/teach/classes/new')
 
   const q = `?class=${activeClass.id}`
   const now = new Date().toISOString()
 
-  // Load all assignments for this class
-  const { data: allAssignments } = await supabase
-    .from('assignments')
-    .select('id, title, unit_id, lesson_id, items, opens_at, due_at, is_draft, is_review, created_at')
-    .eq('group_id', activeClass.id)
-    .order('due_at', { ascending: true, nullsFirst: false })
+  const supabase = await createClient()
+  const admin = createAdminClient()
 
-  const assignments = allAssignments ?? []
+  console.time('[teach/assignments] parallel queries')
+  // Fetch assignments and student count in parallel
+  const [assignmentsRes, { count: studentCount }] = await Promise.all([
+    supabase
+      .from('assignments')
+      .select('id, title, unit_id, lesson_id, items, opens_at, due_at, is_draft, is_review, created_at')
+      .eq('group_id', activeClass.id)
+      .order('due_at', { ascending: true, nullsFirst: false }),
+    admin
+      .from('group_members')
+      .select('user_id', { count: 'exact', head: true })
+      .eq('group_id', activeClass.id)
+      .eq('role', 'student'),
+  ])
+
+  console.timeEnd('[teach/assignments] parallel queries')
+
+  const assignments = assignmentsRes.data ?? []
 
   // Categorize
   const active = assignments.filter(a => !a.is_draft && a.opens_at <= now && (!a.due_at || a.due_at >= now))
@@ -50,14 +56,6 @@ export default async function AssignmentsPage({ searchParams }) {
 
   const tabData = { active, scheduled, past }
   const currentList = tabData[tab] ?? active
-
-  // Student count (admin bypasses gm_self RLS)
-  const admin = createAdminClient()
-  const { count: studentCount } = await admin
-    .from('group_members')
-    .select('user_id', { count: 'exact', head: true })
-    .eq('group_id', activeClass.id)
-    .eq('role', 'student')
 
   function assignmentName(a) {
     if (a.title) return a.title
@@ -82,6 +80,7 @@ export default async function AssignmentsPage({ searchParams }) {
     { key: 'past',      label: `Past (${past.length})` },
   ]
 
+  console.timeEnd('[teach/assignments] total')
   return (
     <div className="teach-layout">
       <TeachShell activeHref="/teach/assignments" classId={activeClass.id} assignmentCount={active.length} />

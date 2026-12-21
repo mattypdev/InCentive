@@ -4,57 +4,63 @@ import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import TeachShell from '../TeachShell'
 import { scoreClass, scoreLabel, avatarColor } from '@/lib/teachUtils'
+import { getTeacherUser, getTeacherClasses, resolveClass } from '../teachCache'
 
 export const metadata = { title: 'Progress · Incentive Teach' }
 
 export default async function ProgressPage({ searchParams }) {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  console.time('[teach/progress] total')
+  const user = await getTeacherUser()
   if (!user) redirect('/login?next=/teach/progress')
 
   const params = await searchParams
   const classId = params?.class
 
-  const { data: classes } = await supabase
-    .from('groups')
-    .select('id, name, code, period')
-    .eq('owner_id', user.id)
-    .eq('kind', 'class')
-    .is('archived_at', null)
-    .order('created_at', { ascending: false })
-
+  const classes = await getTeacherClasses(user.id)
   if (!classes?.length) redirect('/teach/classes/new')
-  const activeClass = classId ? classes.find(c => c.id === classId) : classes[0]
+  const activeClass = resolveClass(classes, classId)
   if (!activeClass) redirect('/teach/classes/new')
 
   const q = `?class=${activeClass.id}`
-
-  // Students (admin bypasses gm_self RLS)
+  const supabase = await createClient()
   const admin = createAdminClient()
-  const { data: members } = await admin
-    .from('group_members')
-    .select('user_id')
-    .eq('group_id', activeClass.id)
-    .eq('role', 'student')
 
-  const studentIds = (members ?? []).map(m => m.user_id)
+  console.time('[teach/progress] parallel batch 1')
+  // Run members, assignment count, islands, and units in parallel —
+  // none depend on each other at this point.
+  const [membersRes, assignCountRes, islandsRes, unitsRes] = await Promise.all([
+    admin
+      .from('group_members')
+      .select('user_id')
+      .eq('group_id', activeClass.id)
+      .eq('role', 'student'),
+    supabase
+      .from('assignments')
+      .select('id', { count: 'exact', head: true })
+      .eq('group_id', activeClass.id)
+      .eq('is_draft', false),
+    supabase.from('islands').select('slug, title, sort').order('sort'),
+    supabase.from('units').select('id, island, title, sort').order('sort'),
+  ])
 
-  // Units (columns)
-  const { data: units } = await supabase
-    .from('units')
-    .select('id, island, title, sort')
-    .order('sort')
+  console.timeEnd('[teach/progress] parallel batch 1')
 
-  // Load data
+  const studentIds = (membersRes.data ?? []).map(m => m.user_id)
+  const assignmentCount = assignCountRes.count ?? 0
+  const islands = islandsRes.data ?? []
+  const units = unitsRes.data ?? []
+
   let students = []
   let scores = {}
 
   if (studentIds.length) {
+    console.time('[teach/progress] profiles+lp')
     const [profilesRes, lpRes] = await Promise.all([
       admin.from('profiles').select('id, first_name, last_initial').in('id', studentIds),
       admin.from('lesson_progress').select('user_id, lesson_id, score, completed').in('user_id', studentIds).eq('completed', true),
     ])
 
+    console.timeEnd('[teach/progress] profiles+lp')
     const profiles = profilesRes.data ?? []
     const lp = lpRes.data ?? []
 
@@ -65,7 +71,7 @@ export default async function ProgressPage({ searchParams }) {
 
     for (const p of profiles) {
       scores[p.id] = {}
-      for (const unit of units ?? []) {
+      for (const unit of units) {
         const unitLessons = lp.filter(l => l.user_id === p.id && l.lesson_id?.startsWith(unit.id))
         if (!unitLessons.length) {
           scores[p.id][unit.id] = null
@@ -77,21 +83,14 @@ export default async function ProgressPage({ searchParams }) {
     }
   }
 
-  // Check if any assignments exist
-  const { count: assignmentCount } = await supabase
-    .from('assignments')
-    .select('id', { count: 'exact', head: true })
-    .eq('group_id', activeClass.id)
-    .eq('is_draft', false)
-
   // Group units by island
-  const { data: islands } = await supabase.from('islands').select('slug, title, sort').order('sort')
   const islandMap = {}
-  for (const isl of islands ?? []) {
-    islandMap[isl.slug] = { ...isl, units: (units ?? []).filter(u => u.island === isl.slug) }
+  for (const isl of islands) {
+    islandMap[isl.slug] = { ...isl, units: units.filter(u => u.island === isl.slug) }
   }
   const islandList = Object.values(islandMap).filter(isl => isl.units.length > 0)
 
+  console.timeEnd('[teach/progress] total')
   return (
     <div className="teach-layout">
       <TeachShell activeHref="/teach/progress" classId={activeClass.id} />
@@ -113,7 +112,6 @@ export default async function ProgressPage({ searchParams }) {
             </div>
           </div>
         ) : !assignmentCount ? (
-          /* Students exist but nothing assigned yet */
           <>
             <div className="t-card" style={{ marginBottom: 16 }}>
               <div style={{ marginBottom: 14 }}>
@@ -231,7 +229,6 @@ export default async function ProgressPage({ searchParams }) {
               </div>
             </div>
 
-            {/* Legend — once */}
             <div style={{ display: 'flex', gap: 16, marginTop: 12, fontSize: 12, flexWrap: 'wrap', alignItems: 'center' }}>
               <span style={{ fontWeight: 700, color: 'var(--t-mute)' }}>Score key:</span>
               {[

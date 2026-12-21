@@ -12,7 +12,7 @@ export async function loadShopFromCloud(userId) {
     .from('user_shop')
     .select('purchased, active, spent, peak_coins')
     .eq('user_id', userId)
-    .single()
+    .maybeSingle()
 
   if (!data) return
 

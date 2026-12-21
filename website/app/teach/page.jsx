@@ -7,77 +7,76 @@ import TeachGreeting from './TeachGreeting'
 import { Plus, Users } from 'lucide-react'
 import CopyButton from './CopyButton'
 import { relativeTime, scoreClass, scoreLabel, avatarColor } from '@/lib/teachUtils'
+import { getTeacherUser, getTeacherClasses, resolveClass } from './teachCache'
 
 export const metadata = { title: 'Overview · Incentive Teach' }
 
 export default async function TeachHome({ searchParams }) {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  console.time('[teach/] total')
+  const user = await getTeacherUser()
   if (!user) redirect('/login?next=/teach')
 
   const params = await searchParams
   const classId = params?.class
 
-  // Load teacher profile
-  const { data: teacherProfile } = await supabase
-    .from('profiles')
-    .select('first_name')
-    .eq('id', user.id)
-    .single()
+  const supabase = await createClient()
 
-  // Load classes
-  const { data: classes } = await supabase
-    .from('groups')
-    .select('id, name, code, period, grade, subject')
-    .eq('owner_id', user.id)
-    .eq('kind', 'class')
-    .is('archived_at', null)
-    .order('created_at', { ascending: false })
+  console.time('[teach/] profile+classes')
+  // Fetch teacher profile and class list in parallel
+  const [{ data: teacherProfile }, classes] = await Promise.all([
+    supabase.from('profiles').select('first_name').eq('id', user.id).maybeSingle(),
+    getTeacherClasses(user.id),
+  ])
+  console.timeEnd('[teach/] profile+classes')
 
   if (!classes?.length) redirect('/teach/classes/new')
-
-  const activeClass = classId ? classes.find(c => c.id === classId) : classes[0]
+  const activeClass = resolveClass(classes, classId)
   if (!activeClass) redirect('/teach/classes/new')
 
-  // Load student count (admin bypasses gm_self RLS so teacher can see all members)
   const admin = createAdminClient()
-  const { count: studentCount } = await admin
-    .from('group_members')
-    .select('user_id', { count: 'exact', head: true })
-    .eq('group_id', activeClass.id)
-    .eq('role', 'student')
 
-  // If no students → show FirstRun
-  if (!studentCount || studentCount === 0) {
-    return <FirstRun activeClass={activeClass} teacherName={teacherProfile?.first_name} classId={activeClass.id} />
-  }
-
-  // Load overview data
-  const now = new Date()
-  const sevenDaysAgo = new Date(now.getTime() - 7 * 86400000).toISOString()
-
+  console.time('[teach/] members')
+  // Get members (need IDs for all student queries)
   const { data: members } = await admin
     .from('group_members')
     .select('user_id')
     .eq('group_id', activeClass.id)
     .eq('role', 'student')
+  console.timeEnd('[teach/] members')
 
   const studentIds = (members ?? []).map(m => m.user_id)
+  const studentCount = studentIds.length
 
-  // KPI data
-  const [lpWeekRes, lpAllRes, assignDueRes, streaksRes, profilesRes] = await Promise.all([
+  // If no students → show FirstRun
+  if (studentCount === 0) {
+    console.timeEnd('[teach/] total')
+    return <FirstRun activeClass={activeClass} teacherName={teacherProfile?.first_name} classId={activeClass.id} />
+  }
+
+  const now = new Date()
+  const sevenDaysAgo = new Date(now.getTime() - 7 * 86400000).toISOString()
+
+  console.time('[teach/] parallel batch')
+  // All student-data + supporting queries in one parallel batch
+  const [lpWeekRes, lpAllRes, assignDueRes, streaksRes, profilesRes, attWeekRes, unitsRes] = await Promise.all([
     admin.from('lesson_progress').select('user_id, score, completed').in('user_id', studentIds).gte('updated_at', sevenDaysAgo),
     admin.from('lesson_progress').select('user_id, lesson_id, score, completed, updated_at').in('user_id', studentIds).order('updated_at', { ascending: false }),
     admin.from('assignments').select('id, title, unit_id, lesson_id, opens_at, due_at, items').eq('group_id', activeClass.id).eq('is_draft', false).not('due_at', 'is', null).gte('due_at', now.toISOString()).order('due_at').limit(5),
     admin.from('streaks').select('user_id, last_active_on').in('user_id', studentIds),
     admin.from('profiles').select('id, first_name, last_initial').in('id', studentIds),
+    supabase.from('attempts').select('id, user_id').in('user_id', studentIds).gte('completed_at', sevenDaysAgo),
+    supabase.from('units').select('id, title, island').order('sort').limit(7),
   ])
+
+  console.timeEnd('[teach/] parallel batch')
 
   const lpWeek = lpWeekRes.data ?? []
   const lpAll  = lpAllRes.data ?? []
   const dueSoon = assignDueRes.data ?? []
   const streaks = streaksRes.data ?? []
   const profiles = profilesRes.data ?? []
+  const attWeek = attWeekRes.data ?? []
+  const units = unitsRes.data ?? []
 
   const activeUsers = new Set(lpWeek.map(r => r.user_id))
   const completedAll = lpAll.filter(r => r.completed)
@@ -105,15 +104,9 @@ export default async function TeachHome({ searchParams }) {
     }
   }
 
-  // Most-missed question (this week)
-  const { data: attWeek } = await supabase
-    .from('attempts')
-    .select('id, user_id')
-    .in('user_id', studentIds)
-    .gte('completed_at', sevenDaysAgo)
-
+  // Most-missed question — answers query depends on attempt IDs
   let mostMissed = null
-  if (attWeek?.length) {
+  if (attWeek.length) {
     const { data: ans } = await supabase
       .from('answers')
       .select('question_id, correct')
@@ -139,8 +132,7 @@ export default async function TeachHome({ searchParams }) {
   }
 
   // Mastery by unit
-  const { data: units } = await supabase.from('units').select('id, title, island').order('sort').limit(7)
-  const masteryByUnit = (units ?? []).map(unit => {
+  const masteryByUnit = units.map(unit => {
     const lessons = completedAll.filter(lp => lp.lesson_id?.startsWith(unit.id))
     const sc = lessons.map(l => l.score).filter(s => s != null)
     return {
@@ -168,6 +160,7 @@ export default async function TeachHome({ searchParams }) {
     })
 
   const todayStr = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })
+  console.timeEnd('[teach/] total')
 
   return (
     <div className="teach-layout">
