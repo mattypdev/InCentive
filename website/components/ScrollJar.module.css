@@ -1,0 +1,28 @@
+/* ScrollJar.module.css: colors fall back to the site's tokens if the variables aren't set. */
+.jar {
+  position: fixed; right: 20px; bottom: 20px; z-index: 30; width: 78px;
+  border: 0; background: none; padding: 0; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  -webkit-tap-highlight-color: transparent;
+}
+.jar svg { width: 100%; height: auto; overflow: visible; filter: drop-shadow(3px 3px 0 rgba(30, 41, 59, .9)); transform-origin: 50% 100%; }
+.jar:focus-visible { outline: 3px solid var(--accent, #ff6f61); outline-offset: 4px; border-radius: 12px; }
+
+.pct {
+  font: 800 12px var(--font-heading, Outfit), sans-serif; color: var(--foreground, #1e293b);
+  background: var(--card, #fff); border: 2px solid var(--foreground, #1e293b); border-radius: 999px;
+  padding: 1px 9px; font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+
+.coin { transition: opacity .2s; }
+.drop { animation: drop .45s cubic-bezier(.3, .7, .4, 1.25) both; }
+@keyframes drop { from { transform: translateY(-70px); opacity: 0; } 60% { opacity: 1; } }
+
+.spark { opacity: 0; transition: opacity .3s; }
+.full .spark { opacity: 1; }
+.full .pct { background: var(--tertiary, #f59e0b); }
+.full svg { animation: hop .5s cubic-bezier(.34, 1.56, .64, 1); }
+@keyframes hop { 40% { transform: translateY(-6px) rotate(-4deg); } 70% { transform: rotate(3deg); } }
+
+@media (max-width: 600px) { .jar { width: 60px; right: 12px; bottom: 12px; } }
+@media (prefers-reduced-motion: reduce) { .drop, .full svg { animation: none; } }

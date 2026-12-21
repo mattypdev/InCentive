@@ -79,15 +79,26 @@ export function AuthProvider({ children }) {
   }, [])
 
   async function fetchProfile(userId) {
-    const [{ data: profileData }, { data: progressData }] = await Promise.all([
-      supabase.from('profiles').select('*').eq('id', userId).single(),
-      supabase.from('lesson_progress').select('lesson_id, score').eq('user_id', userId).eq('completed', true),
-    ])
-    const xp      = progressData ? computeXP(progressData) : 0
+    // Check cache to skip lesson_progress + shop for teachers on initial load
+    const cached = readCache()
+    const likelyTeacher = cached?.profile?.is_teacher
+
+    let profileData, progressData
+    if (likelyTeacher) {
+      ;({ data: profileData } = await supabase.from('profiles').select('*').eq('id', userId).maybeSingle())
+    } else {
+      ;[{ data: profileData }, { data: progressData }] = await Promise.all([
+        supabase.from('profiles').select('*').eq('id', userId).maybeSingle(),
+        supabase.from('lesson_progress').select('lesson_id, score').eq('user_id', userId).eq('completed', true),
+      ])
+    }
+
+    const isTeacher = profileData?.is_teacher
+    const xp      = isTeacher ? 0 : (progressData ? computeXP(progressData) : 0)
     const updated = { ...(profileData ?? {}), xp }
     setProfile(updated)
     writeCache(userId, updated)
-    loadShopFromCloud(userId)
+    if (!isTeacher) loadShopFromCloud(userId)
 
     // Sync streak from cloud — cloud wins when its date is >= local (handles multi-device / cleared cache)
     if (profileData?.streak_last_date) {
@@ -100,7 +111,7 @@ export function AuthProvider({ children }) {
   }
 
   async function ensureProfile(user) {
-    const { data: existing } = await supabase.from('profiles').select('id').eq('id', user.id).single()
+    const { data: existing } = await supabase.from('profiles').select('id').eq('id', user.id).maybeSingle()
     if (!existing) {
       const name = user.user_metadata?.full_name || user.user_metadata?.name || user.email?.split('@')[0] || ''
       await supabase.from('profiles').upsert({ id: user.id, name }, { onConflict: 'id' })
@@ -131,21 +142,22 @@ export function AuthProvider({ children }) {
     return () => subscription.unsubscribe()
   }, [])
 
-  async function signUp(name, email, password) {
+  async function signUp(name, email, password, role) {
     const { data, error } = await supabase.auth.signUp({ email, password })
     if (error) throw error
-    await supabase.from('profiles').upsert({ id: data.user.id, name }, { onConflict: 'id' })
+    const profileData = { id: data.user.id, name }
+    if (role === 'teacher') profileData.is_teacher = true
+    await supabase.from('profiles').upsert(profileData, { onConflict: 'id' })
     await fetchProfile(data.user.id)
   }
 
-  async function logIn(email, password) {
+  async function logIn(email, password, role) {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password })
     if (error) throw error
     if (data.user) {
-      const { data: existing } = await supabase.from('profiles').select('id').eq('id', data.user.id).single()
-      if (!existing) {
-        await supabase.from('profiles').insert({ id: data.user.id, name: data.user.email.split('@')[0] })
-      }
+      const profileData = { id: data.user.id, name: data.user.email.split('@')[0] }
+      if (role === 'teacher') profileData.is_teacher = true
+      await supabase.from('profiles').upsert(profileData, { onConflict: 'id' })
       setCurrentUser(data.user)
       await fetchProfile(data.user.id)
     }

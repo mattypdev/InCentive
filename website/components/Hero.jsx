@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { ArrowRight, HandHeart } from 'lucide-react'
-import HeroLesson from './HeroLesson'
+import IncentiveCoin from './IncentiveCoin'
 import './Hero.css'
 import './Button.css'
 
@@ -18,14 +18,6 @@ function Squiggle({ className }) {
 export default function Hero() {
   return (
     <section className="hero">
-      <div className="hero-bg" aria-hidden="true">
-        <div className="hero-shape hero-shape--circle" />
-        <div className="hero-shape hero-shape--dots" />
-        <div className="hero-shape hero-shape--triangle" />
-        <div className="hero-shape hero-shape--pill" />
-        <div className="hero-shape hero-shape--square" />
-      </div>
-
       <div className="hero-inner container">
         <div className="hero-content">
           <h1 className="hero-title">
@@ -62,9 +54,7 @@ export default function Hero() {
         </div>
 
         <div className="hero-visual">
-          <div className="hero-lesson-wrap">
-            <HeroLesson />
-          </div>
+          <IncentiveCoin className="hero-coin" />
         </div>
       </div>
     </section>

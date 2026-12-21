@@ -12,8 +12,10 @@ import {
   Plus,
 } from 'lucide-react'
 import Hero from '@/components/Hero'
+import WhoAreYou from '@/components/WhoAreYou'
 import Features from '@/components/Features'
 import CTA from '@/components/CTA'
+import ScrollJar from '@/components/ScrollJar'
 import FAQ from '@/components/FAQ'
 import { levels, allUnits } from '@/data/levels'
 import { chapters } from '@/data/chapters'
@@ -30,6 +32,13 @@ export const metadata = {
     description: 'Interactive financial literacy lessons that pay you to learn.',
     url: 'https://incentivefinance.org',
     type: 'website',
+    images: [{ url: '/og-image.png', width: 1200, height: 630 }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Incentive — Learn Personal Finance & Earn Rewards',
+    description: 'Interactive financial literacy lessons that pay you to learn.',
+    images: ['/og-image.png'],
   },
 }
 
@@ -107,7 +116,10 @@ export default function Home() {
 
   return (
     <>
-      <Hero />
+      <div className="hero-viewport-wrap">
+        <Hero />
+        <WhoAreYou />
+      </div>
 
       <Features />
 
@@ -242,6 +254,7 @@ export default function Home() {
       </section>
 
       <CTA />
+      <ScrollJar />
     </>
   )
 }
