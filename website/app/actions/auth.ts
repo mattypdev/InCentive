@@ -59,28 +59,32 @@ export async function joinClass(
 
   const userId = authData.user.id
 
-  // Use admin client for DB writes so RLS doesn't block the new user's row
-  const [profileRes, memberRes] = await Promise.all([
-    admin.from('profiles').upsert({
-      id: userId,
-      first_name: firstName.trim(),
-      last_initial: lastInitial.trim().toUpperCase(),
-      name: `${firstName.trim()} ${lastInitial.trim().toUpperCase()}.`,
-      is_class_account: true,
-      class_pin: pin,
-      class_email: email,
-      consent_status: 'school',
-    }, { onConflict: 'id' }),
-    admin.from('group_members').insert({
-      group_id: group.id,
-      user_id: userId,
-      role: 'student',
-    }),
-  ])
+  // group_members.user_id references profiles(id), so profile must exist first
+  const profileRes = await admin.from('profiles').upsert({
+    id: userId,
+    first_name: firstName.trim(),
+    last_initial: lastInitial.trim().toUpperCase(),
+    name: `${firstName.trim()} ${lastInitial.trim().toUpperCase()}.`,
+    is_class_account: true,
+    class_pin: pin,
+    class_email: email,
+    consent_status: 'school',
+  }, { onConflict: 'id' })
 
-  if (profileRes.error || memberRes.error) {
+  if (profileRes.error) {
     await admin.auth.admin.deleteUser(userId)
-    return { error: profileRes.error?.message || memberRes.error?.message || 'Could not save account. Please try again.' }
+    return { error: 'Could not save account. Please try again.' }
+  }
+
+  const memberRes = await admin.from('group_members').insert({
+    group_id: group.id,
+    user_id: userId,
+    role: 'student',
+  })
+
+  if (memberRes.error) {
+    await admin.auth.admin.deleteUser(userId)
+    return { error: 'Could not join class. Please try again.' }
   }
 
   return { pin, email }
