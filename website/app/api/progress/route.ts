@@ -24,10 +24,9 @@ export async function POST(req: Request) {
     console.log('[/api/progress] saving user', user.id, 'lesson', lessonId, 'score', score, 'earned', earned)
 
     const admin = createAdminClient()
-    const now = new Date().toISOString()
 
     const { error: lpError } = await admin.from('lesson_progress').upsert(
-      { user_id: user.id, lesson_id: lessonId, completed: true, score, updated_at: now },
+      { user_id: user.id, lesson_id: lessonId, completed: true, score },
       { onConflict: 'user_id,lesson_id' },
     )
     if (lpError) {
@@ -37,18 +36,22 @@ export async function POST(req: Request) {
 
     if (unitId) {
       const { error: unitErr } = await admin.from('lesson_progress').upsert(
-        { user_id: user.id, lesson_id: unitId, completed: true, score: 100, updated_at: now },
+        { user_id: user.id, lesson_id: unitId, completed: true, score: 100 },
         { onConflict: 'user_id,lesson_id' },
       )
       if (unitErr) console.error('[/api/progress] unit upsert error:', unitErr.message)
     }
 
     if (earned > 0) {
-      const { data: prof } = await admin.from('profiles').select('xp').eq('id', user.id).maybeSingle()
-      const { error: xpErr } = await admin.from('profiles')
-        .update({ xp: (prof?.xp ?? 0) + earned })
-        .eq('id', user.id)
-      if (xpErr) console.error('[/api/progress] xp update error:', xpErr.message)
+      const { data: prof, error: profErr } = await admin.from('profiles').select('xp').eq('id', user.id).maybeSingle()
+      if (profErr) {
+        console.error('[/api/progress] profiles select error:', profErr.message)
+      } else {
+        const { error: xpErr } = await admin.from('profiles')
+          .update({ xp: (prof?.xp ?? 0) + earned })
+          .eq('id', user.id)
+        if (xpErr) console.error('[/api/progress] xp update error:', xpErr.message)
+      }
     }
 
     console.log('[/api/progress] success for', user.id)
