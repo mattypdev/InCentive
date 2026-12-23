@@ -275,13 +275,13 @@ export default function UnitPage() {
       storeProgress(newCompleted)
       bumpXP(earned)
       supabase.from('lesson_progress').upsert(
-        { user_id: currentUser.id, lesson_id: lesson.id, completed: true, score, completed_at: new Date().toISOString() },
+        { user_id: currentUser.id, lesson_id: lesson.id, completed: true, score, updated_at: new Date().toISOString() },
         { onConflict: 'user_id,lesson_id' }
       ).then(async ({ error }) => {
-        if (error) { console.error('Failed to save lesson progress:', error); return }
-        if (allDone) {
+        if (error) console.error('Failed to save lesson progress:', error)
+        if (!error && allDone) {
           await supabase.from('lesson_progress').upsert(
-            { user_id: currentUser.id, lesson_id: unit.id, completed: true, score: 100, completed_at: new Date().toISOString() },
+            { user_id: currentUser.id, lesson_id: unit.id, completed: true, score: 100, updated_at: new Date().toISOString() },
             { onConflict: 'user_id,lesson_id' }
           )
         }
