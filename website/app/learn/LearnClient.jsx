@@ -2,6 +2,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/context/AuthContext'
+import LearnTabBar from './LearnTabBar'
 import { createClient } from '@/lib/supabase/client'
 import { allUnits } from '@/data/levels'
 import { fetchQuestionsMap } from '@/lib/questionsApi'
@@ -482,6 +483,7 @@ export default function LearnClient() {
 
     return (
       <main className="learn-page">
+        <LearnTabBar />
         <div className="island-carousel">
 
           <div className="carousel-stage">
@@ -593,6 +595,7 @@ export default function LearnClient() {
 
   return (
     <main className="learn-page">
+      <LearnTabBar />
       <div className="path-page">
 
         <div className="path-side path-side--left" aria-hidden="true">

@@ -1,0 +1,686 @@
+/* ─── Design tokens (shared with Teach.css) ─────────────────────────────── */
+.mc-root,
+.mc-root * {
+  --mc-bg:    #FFFDF5;
+  --mc-ink:   #1E293B;
+  --mc-mute:  #475569;
+  --mc-line:  #E7E2D3;
+  --mc-coral: #FF6F61;
+  --mc-teal:  #0F766E;
+  --mc-teal-l:#CCFBF1;
+  --mc-warn:  #DC2626;
+  --mc-amber: #D97706;
+}
+
+/* ─── Tab bar ───────────────────────────────────────────────────────────── */
+.learn-tabs {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  padding: 14px 16px 0;
+  background: var(--mc-bg, #FFFDF5);
+}
+
+.learn-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 20px;
+  min-height: 44px;
+  border-radius: 999px;
+  border: 2.5px solid var(--mc-ink, #1E293B);
+  font-family: var(--font-heading, 'Outfit', sans-serif);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--mc-ink, #1E293B);
+  background: #fff;
+  text-decoration: none;
+  box-shadow: 2px 2px 0 var(--mc-ink, #1E293B);
+  transition: box-shadow 80ms, transform 80ms;
+}
+
+.learn-tab:hover {
+  box-shadow: 3px 3px 0 var(--mc-ink, #1E293B);
+  transform: translate(-1px, -1px);
+}
+
+.learn-tab--active {
+  background: var(--mc-coral, #FF6F61);
+  color: #fff;
+  border-color: var(--mc-ink, #1E293B);
+}
+
+.learn-tab-badge {
+  display: inline-flex;
+  align-items: center;
+  background: #fff;
+  color: var(--mc-coral, #FF6F61);
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 1px 7px;
+  line-height: 1.4;
+}
+
+.learn-tab--active .learn-tab-badge {
+  background: rgba(255,255,255,0.25);
+  color: #fff;
+  border-color: rgba(255,255,255,0.6);
+}
+
+/* ─── Page shell ─────────────────────────────────────────────────────────── */
+.mc-root {
+  min-height: calc(100dvh - 72px);
+  background: var(--mc-bg);
+  padding: 24px 16px 64px;
+}
+
+.mc-inner {
+  max-width: 760px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ─── Header ─────────────────────────────────────────────────────────────── */
+.mc-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.mc-header-left {}
+
+.mc-eyebrow {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mc-mute);
+  margin-bottom: 2px;
+}
+
+.mc-class-name {
+  font-family: var(--font-heading, 'Outfit', sans-serif);
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--mc-ink);
+  margin: 0;
+  line-height: 1.15;
+}
+
+.mc-join-link {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--mc-teal);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  white-space: nowrap;
+  margin-top: 4px;
+  padding: 8px 0;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Class switcher */
+.mc-switcher {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+.mc-cls-btn {
+  padding: 4px 12px;
+  min-height: 32px;
+  border-radius: 999px;
+  border: 2px solid var(--mc-line);
+  font-size: 12px;
+  font-weight: 700;
+  background: #fff;
+  color: var(--mc-ink);
+  cursor: pointer;
+  font-family: var(--font-heading, 'Outfit', sans-serif);
+}
+
+.mc-cls-btn--active {
+  background: var(--mc-ink);
+  color: #fff;
+  border-color: var(--mc-ink);
+}
+
+/* ─── Cards ──────────────────────────────────────────────────────────────── */
+.mc-card {
+  background: #fff;
+  border: 2.5px solid var(--mc-ink);
+  border-radius: 16px;
+  box-shadow: 3px 3px 0 var(--mc-ink);
+  padding: 18px 20px;
+}
+
+.mc-card-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: var(--mc-mute);
+  margin-bottom: 10px;
+}
+
+/* ─── Up next card ───────────────────────────────────────────────────────── */
+.mc-upnext {
+  background: #FFF4E5;
+  border: 2.5px solid var(--mc-ink);
+  border-radius: 16px;
+  box-shadow: 3px 3px 0 var(--mc-ink);
+  padding: 18px 20px;
+}
+
+.mc-upnext-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.mc-upnext-title {
+  font-family: var(--font-heading, 'Outfit', sans-serif);
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--mc-ink);
+  margin: 0 0 2px;
+}
+
+.mc-upnext-pinned {
+  font-size: 12px;
+  color: var(--mc-mute);
+  margin: 0;
+}
+
+.mc-due-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  border: 1.5px solid currentColor;
+  white-space: nowrap;
+}
+
+.mc-due-chip--ok     { color: var(--mc-teal); background: var(--mc-teal-l); }
+.mc-due-chip--soon   { color: var(--mc-amber); background: #FEF3C7; }
+.mc-due-chip--late   { color: var(--mc-warn); background: #FEE2E2; }
+.mc-due-chip--none   { color: var(--mc-mute); background: var(--mc-line); }
+
+/* Checklist */
+.mc-checklist {
+  list-style: none;
+  margin: 12px 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mc-check-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  color: var(--mc-ink);
+}
+
+.mc-check-icon {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mc-check-icon--done  { background: var(--mc-teal);  color: #fff; }
+.mc-check-icon--cur   { background: var(--mc-coral); color: #fff; }
+.mc-check-icon--rest  { background: var(--mc-line);  color: var(--mc-mute); }
+
+.mc-check-score {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--mc-teal);
+}
+
+/* Continue button */
+.mc-continue-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  border-radius: 12px;
+  border: 2.5px solid var(--mc-ink);
+  box-shadow: 3px 3px 0 var(--mc-ink);
+  background: var(--mc-coral);
+  color: #fff;
+  font-family: var(--font-heading, 'Outfit', sans-serif);
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: box-shadow 80ms, transform 80ms;
+  margin-top: 14px;
+}
+
+.mc-continue-btn:hover {
+  box-shadow: 4px 4px 0 var(--mc-ink);
+  transform: translate(-1px, -1px);
+}
+
+.mc-continue-btn:active {
+  box-shadow: 1px 1px 0 var(--mc-ink);
+  transform: translate(1px, 1px);
+}
+
+/* ─── Assignments card ───────────────────────────────────────────────────── */
+.mc-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 16px;
+}
+
+.mc-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 14px;
+  min-height: 36px;
+  border-radius: 999px;
+  border: 2px solid var(--mc-line);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--mc-mute);
+  background: transparent;
+  cursor: pointer;
+  font-family: var(--font-heading, 'Outfit', sans-serif);
+}
+
+.mc-tab--active {
+  background: var(--mc-ink);
+  color: #fff;
+  border-color: var(--mc-ink);
+}
+
+.mc-tab-count {
+  display: inline-flex;
+  align-items: center;
+  background: rgba(255,255,255,0.2);
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 0 6px;
+  min-width: 20px;
+  justify-content: center;
+}
+
+.mc-tab:not(.mc-tab--active) .mc-tab-count {
+  background: var(--mc-line);
+  color: var(--mc-ink);
+}
+
+/* Assignment row */
+.mc-assign-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mc-assign-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 2px solid var(--mc-line);
+  border-radius: 12px;
+  background: #FAFAF8;
+  flex-wrap: wrap;
+}
+
+.mc-assign-title {
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--mc-ink);
+  flex: 1;
+  min-width: 120px;
+}
+
+.mc-assign-meta {
+  font-size: 11.5px;
+  color: var(--mc-mute);
+}
+
+.mc-assign-progress {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mc-mute);
+}
+
+.mc-progress-track {
+  width: 60px;
+  height: 6px;
+  background: var(--mc-line);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.mc-progress-fill {
+  height: 100%;
+  background: var(--mc-teal);
+  border-radius: 999px;
+  transition: width 400ms ease;
+}
+
+.mc-assign-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 14px;
+  min-height: 36px;
+  border-radius: 10px;
+  border: 2px solid var(--mc-ink);
+  box-shadow: 2px 2px 0 var(--mc-ink);
+  font-size: 13px;
+  font-weight: 700;
+  font-family: var(--font-heading, 'Outfit', sans-serif);
+  background: var(--mc-teal);
+  color: #fff;
+  cursor: pointer;
+  text-decoration: none;
+  transition: box-shadow 80ms, transform 80ms;
+  white-space: nowrap;
+}
+
+.mc-assign-btn:hover {
+  box-shadow: 3px 3px 0 var(--mc-ink);
+  transform: translate(-1px, -1px);
+}
+
+.mc-assign-btn--ghost {
+  background: #fff;
+  color: var(--mc-ink);
+}
+
+.mc-assign-done-check {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--mc-teal);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.mc-empty {
+  text-align: center;
+  padding: 28px 0 8px;
+  color: var(--mc-mute);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.mc-empty a {
+  color: var(--mc-teal);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* ─── Progress card ──────────────────────────────────────────────────────── */
+.mc-stats-row {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.mc-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  min-width: 70px;
+  gap: 2px;
+}
+
+.mc-stat-num {
+  font-family: var(--font-heading, 'Outfit', sans-serif);
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--mc-ink);
+}
+
+.mc-stat-lbl {
+  font-size: 11px;
+  color: var(--mc-mute);
+  font-weight: 500;
+  text-align: center;
+}
+
+.mc-island-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mc-island-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+  color: var(--mc-ink);
+}
+
+.mc-island-bar-name {
+  flex: 1;
+  font-weight: 600;
+  min-width: 80px;
+}
+
+.mc-island-bar-track {
+  flex: 2;
+  height: 8px;
+  background: var(--mc-line);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.mc-island-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--mc-coral);
+  transition: width 400ms ease;
+}
+
+.mc-island-bar-pct {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--mc-mute);
+  width: 30px;
+  text-align: right;
+}
+
+/* ─── From teacher card ──────────────────────────────────────────────────── */
+.mc-review-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mc-review-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1.5px solid var(--mc-line);
+  border-radius: 10px;
+}
+
+.mc-review-title {
+  flex: 1;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--mc-ink);
+}
+
+/* ─── Footer note ────────────────────────────────────────────────────────── */
+.mc-footer-note {
+  text-align: center;
+  font-size: 12px;
+  color: var(--mc-mute);
+  margin-top: 4px;
+}
+
+/* ─── Join screen ────────────────────────────────────────────────────────── */
+.mc-join-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 48px 16px;
+  gap: 20px;
+  text-align: center;
+}
+
+.mc-join-heading {
+  font-family: var(--font-heading, 'Outfit', sans-serif);
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--mc-ink);
+  margin: 0;
+}
+
+.mc-join-help {
+  font-size: 14px;
+  color: var(--mc-mute);
+  max-width: 320px;
+}
+
+.mc-code-box {
+  display: block;
+  width: 100%;
+  max-width: 220px;
+  padding: 14px 16px;
+  font-family: var(--font-heading, 'Outfit', monospace);
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: .18em;
+  text-align: center;
+  text-transform: uppercase;
+  border: 2.5px solid var(--mc-ink);
+  border-radius: 14px;
+  box-shadow: 3px 3px 0 var(--mc-ink);
+  background: #fff;
+  color: var(--mc-ink);
+  outline: none;
+}
+
+.mc-code-box::placeholder {
+  letter-spacing: .1em;
+  color: #CBD5E1;
+}
+
+.mc-code-box:focus {
+  box-shadow: 4px 4px 0 var(--mc-coral);
+  border-color: var(--mc-coral);
+}
+
+.mc-join-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 220px;
+  min-height: 52px;
+  border-radius: 14px;
+  border: 2.5px solid var(--mc-ink);
+  box-shadow: 3px 3px 0 var(--mc-ink);
+  background: var(--mc-coral);
+  color: #fff;
+  font-family: var(--font-heading, 'Outfit', sans-serif);
+  font-weight: 700;
+  font-size: 16px;
+  cursor: pointer;
+  transition: box-shadow 80ms, transform 80ms;
+}
+
+.mc-join-btn:hover:not(:disabled) {
+  box-shadow: 4px 4px 0 var(--mc-ink);
+  transform: translate(-1px, -1px);
+}
+
+.mc-join-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.mc-join-error {
+  font-size: 13px;
+  color: var(--mc-warn);
+  font-weight: 600;
+  background: #FEE2E2;
+  border: 1.5px solid var(--mc-warn);
+  border-radius: 8px;
+  padding: 8px 14px;
+  max-width: 320px;
+}
+
+.mc-join-islands {
+  font-size: 13px;
+  color: var(--mc-mute);
+}
+
+.mc-join-islands a {
+  color: var(--mc-teal);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* ─── Skeletons ──────────────────────────────────────────────────────────── */
+@keyframes mc-shimmer {
+  0%   { background-position: -400px 0; }
+  100% { background-position:  400px 0; }
+}
+
+.mc-skel {
+  display: block;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #E8E3D4 25%, #F3EFE5 50%, #E8E3D4 75%);
+  background-size: 800px 100%;
+  animation: mc-shimmer 1.4s infinite linear;
+}
+
+/* ─── Responsive ─────────────────────────────────────────────────────────── */
+@media (max-width: 700px) {
+  .mc-root { padding: 16px 12px 64px; }
+  .mc-class-name { font-size: 22px; }
+  .mc-continue-btn { min-height: 52px; font-size: 16px; }
+  .mc-assign-btn { min-height: 44px; }
+  .mc-join-btn { max-width: 100%; }
+  .mc-code-box { max-width: 100%; }
+  .mc-stats-row { gap: 10px; }
+  .learn-tabs { padding: 10px 12px 0; }
+}

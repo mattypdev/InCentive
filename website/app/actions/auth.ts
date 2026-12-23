@@ -4,6 +4,52 @@ import { createAdminClient } from '@/lib/supabase/admin'
 
 // ── Class join ────────────────────────────────────────────────────────────────
 
+// For already-logged-in students joining a class by code
+export async function joinClassAsStudent(
+  code: string
+): Promise<{ error?: string; groupId?: string }> {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return { error: 'You must be signed in to join a class.' }
+
+  const upper = code.trim().toUpperCase()
+  if (upper.length !== 4) return { error: 'Class codes are 4 characters.' }
+
+  const admin = createAdminClient()
+
+  // Find the class
+  const { data: group, error: gErr } = await admin
+    .from('groups')
+    .select('id, settings')
+    .eq('code', upper)
+    .eq('kind', 'class')
+    .is('archived_at', null)
+    .single()
+
+  if (gErr || !group) return { error: "That code doesn't match a class." }
+
+  // Check the class is accepting new students (settings.closed !== true)
+  if ((group.settings as any)?.closed) return { error: "This class isn't taking new students." }
+
+  // Check if already a member
+  const { data: existing } = await admin
+    .from('group_members')
+    .select('role')
+    .eq('group_id', group.id)
+    .eq('user_id', user.id)
+    .maybeSingle()
+
+  if (existing) return { error: "You're already in this class." }
+
+  // Add student to group_members
+  const { error: insertErr } = await admin
+    .from('group_members')
+    .insert({ group_id: group.id, user_id: user.id, role: 'student' })
+
+  if (insertErr) return { error: 'Could not join class. Please try again.' }
+  return { groupId: group.id }
+}
+
 export async function lookupClassCode(code: string) {
   const supabase = createAdminClient()
   const { data, error } = await supabase
