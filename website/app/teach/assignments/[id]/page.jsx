@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/admin'
 import TeachShell from '../../TeachShell'
 import { ArrowLeft } from 'lucide-react'
 import { scoreClass, scoreLabel, avatarColor } from '@/lib/teachUtils'
@@ -9,6 +10,7 @@ export const metadata = { title: 'Assignment · Incentive Teach' }
 
 export default async function AssignmentDetailPage({ params, searchParams }) {
   const supabase = await createClient()
+  const admin = createAdminClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login?next=/teach/assignments')
 
@@ -41,8 +43,8 @@ export default async function AssignmentDetailPage({ params, searchParams }) {
   const resolvedClassId = activeClass?.id ?? assignment.group_id
   const q = `?class=${resolvedClassId}`
 
-  // Students
-  const { data: members } = await supabase
+  // Students — use admin to bypass RLS so teacher sees all class members
+  const { data: members } = await admin
     .from('group_members')
     .select('user_id')
     .eq('group_id', assignment.group_id)
@@ -50,30 +52,44 @@ export default async function AssignmentDetailPage({ params, searchParams }) {
 
   const studentIds = (members ?? []).map(m => m.user_id)
 
-  const { data: profiles } = await supabase
+  const { data: profiles } = await admin
     .from('profiles')
     .select('id, first_name, last_initial')
     .in('id', studentIds)
 
-  // Get lesson progress for the lesson
-  const lessonId = assignment.lesson_id
+  // Collect all lesson IDs this assignment covers (supports both items and lesson_id)
+  const assignLessonIds = []
+  if (Array.isArray(assignment.items) && assignment.items.length > 0) {
+    for (const it of assignment.items) if (it.id) assignLessonIds.push(it.id)
+  } else if (assignment.lesson_id) {
+    assignLessonIds.push(assignment.lesson_id)
+  }
+
   let studentRows = []
 
-  if (lessonId) {
-    const { data: lp } = await supabase
+  if (assignLessonIds.length > 0 && studentIds.length > 0) {
+    // Fetch progress for all relevant lesson IDs across all students
+    const { data: lp } = await admin
       .from('lesson_progress')
-      .select('user_id, score, completed, updated_at')
+      .select('user_id, lesson_id, score, completed, updated_at')
       .in('user_id', studentIds)
-      .eq('lesson_id', lessonId)
+      .in('lesson_id', assignLessonIds)
 
     studentRows = (profiles ?? []).map(p => {
-      const progress = lp?.find(l => l.user_id === p.id)
+      const rows = (lp ?? []).filter(r => r.user_id === p.id && r.completed)
+      const allDone = assignLessonIds.every(lid => rows.some(r => r.lesson_id === lid))
+      const anyStarted = rows.length > 0
+      const scores = rows.map(r => r.score).filter(s => s !== null && s !== undefined)
+      const avgScore = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : null
+      const lastUpdated = rows.reduce((latest, r) => {
+        return !latest || r.updated_at > latest ? r.updated_at : latest
+      }, null)
       return {
         id: p.id,
         name: `${p.first_name ?? ''} ${p.last_initial ? p.last_initial + '.' : ''}`.trim(),
-        score: progress?.score ?? null,
-        status: !progress ? 'not-started' : progress.completed ? 'done' : 'started',
-        updatedAt: progress?.updated_at ?? null,
+        score: avgScore,
+        status: allDone ? 'done' : anyStarted ? 'started' : 'not-started',
+        updatedAt: lastUpdated,
       }
     })
   } else {
@@ -102,14 +118,14 @@ export default async function AssignmentDetailPage({ params, searchParams }) {
 
   // Question stats
   let questionStats = []
-  if (lessonId) {
-    const { data: attempts } = await supabase
+  if (assignLessonIds.length > 0 && studentIds.length > 0) {
+    const { data: attempts } = await admin
       .from('attempts')
       .select('id')
       .in('user_id', studentIds)
-      .eq('lesson_id', lessonId)
+      .in('lesson_id', assignLessonIds)
     if (attempts?.length) {
-      const { data: answers } = await supabase
+      const { data: answers } = await admin
         .from('answers')
         .select('question_id, correct')
         .in('attempt_id', attempts.map(a => a.id))
