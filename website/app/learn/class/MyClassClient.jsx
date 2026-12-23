@@ -127,7 +127,7 @@ function UpNextCard({ assignment }) {
 
       {nextIdx >= 0 && (
         <Link
-          href={`/learn/unit/${items[nextIdx].id.split('-').slice(0,2).join('-')}`}
+          href={`/learn/unit/${items[nextIdx].id.split('-').slice(0,2).join('-')}?lesson=${items[nextIdx].id}&from=class`}
           className="mc-continue-btn"
         >
           Continue: {items[nextIdx].lessonTitle}
@@ -161,7 +161,7 @@ function TodoRow({ a }) {
       </div>
       {nextItem ? (
         <Link
-          href={`/learn/unit/${nextItem.id.split('-').slice(0,2).join('-')}`}
+          href={`/learn/unit/${nextItem.id.split('-').slice(0,2).join('-')}?lesson=${nextItem.id}&from=class`}
           className="mc-assign-btn"
         >
           {a.doneCount > 0 ? 'Continue' : 'Start'}

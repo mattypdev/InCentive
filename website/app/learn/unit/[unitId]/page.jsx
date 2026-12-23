@@ -107,6 +107,13 @@ export default function UnitPage() {
   const sectionIndex = typeof window !== 'undefined'
     ? (parseInt(new URLSearchParams(window.location.search).get('section') ?? '0') || 0)
     : 0
+  const autoLessonId = typeof window !== 'undefined'
+    ? (new URLSearchParams(window.location.search).get('lesson') ?? null)
+    : null
+  const fromClass = typeof window !== 'undefined'
+    ? new URLSearchParams(window.location.search).has('from') &&
+      new URLSearchParams(window.location.search).get('from') === 'class'
+    : false
 
   const [qData, setQData] = useState(null)
   useEffect(() => {
@@ -164,6 +171,16 @@ export default function UnitPage() {
         storeProgress(supabaseIds)
       })
   }, [currentUser?.id, unitId])
+
+  // Auto-start a specific lesson when ?lesson=id is in the URL (from My class)
+  const autoStarted = React.useRef(false)
+  useEffect(() => {
+    if (!autoLessonId || !unit?.lessons || !qData || autoStarted.current) return
+    const target = unit.lessons.find(l => l.id === autoLessonId)
+    if (!target) return
+    autoStarted.current = true
+    startLesson(target)
+  }, [autoLessonId, unit, qData])  // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!activeLesson || lessonDone || showFeedback) return
@@ -324,10 +341,17 @@ export default function UnitPage() {
                 </button>
               </div>
             )}
-            <button className="btn btn-secondary" onClick={exitLesson}>
-              <span className="btn-label">Back to lessons</span>
-              <span className="btn-icon-badge"><ArrowLeft size={16} strokeWidth={2.5}/></span>
-            </button>
+            {fromClass ? (
+              <button className="btn btn-primary" onClick={() => router.push('/learn/class')}>
+                <span className="btn-label">Back to My class</span>
+                <span className="btn-icon-badge"><ArrowLeft size={16} strokeWidth={2.5}/></span>
+              </button>
+            ) : (
+              <button className="btn btn-secondary" onClick={exitLesson}>
+                <span className="btn-label">Back to lessons</span>
+                <span className="btn-icon-badge"><ArrowLeft size={16} strokeWidth={2.5}/></span>
+              </button>
+            )}
           </div>
         </div></section>
       </main>
