@@ -21,11 +21,11 @@ const SITE = 'https://incentivefinance.org'
 
 export const metadata = {
   title: 'Our Impact — Incentive',
-  description: 'Incentive has reached over one million people, taught 1,200 students, and built chapters across 6 states. See our press coverage and community partners.',
+  description: 'Incentive has reached over one million people, taught 1,300 students, and built chapters across 6 states. See our press coverage and community partners.',
   alternates: { canonical: `${SITE}/impact` },
   openGraph: {
     title: 'Our Impact — Incentive',
-    description: 'Reaching 1M+ people, teaching 1,200 students, and growing across 6 states.',
+    description: 'Reaching 1M+ people, teaching 1,300 students, and growing across 6 states.',
     url: `${SITE}/impact`,
     type: 'website',
   },

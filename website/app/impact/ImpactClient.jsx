@@ -65,7 +65,7 @@ export default function ImpactClient({ lessonCount }) {
                 <div className="ip-stat-sub">through TV, press, and social</div>
               </div>
               <div className="ip-stat-card ip-stat-card--mint">
-                <div className="ip-stat-num">1,200</div>
+                <div className="ip-stat-num">1,300</div>
                 <div className="ip-stat-label">Students taught</div>
                 <div className="ip-stat-sub">in classrooms and workshops</div>
               </div>
@@ -253,7 +253,7 @@ export default function ImpactClient({ lessonCount }) {
         <div className="container">
           <div className="ip-cta-inner">
             <div className="ip-cta-left">
-              <h2 className="ip-cta-h2">Help us reach the next 1,200 students.</h2>
+              <h2 className="ip-cta-h2">Help us reach the next 1,300 students.</h2>
               <p className="ip-cta-body">Start a chapter at your school, volunteer to teach, or bring Incentive to your organization.</p>
             </div>
             <div className="ip-cta-actions">
