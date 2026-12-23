@@ -103,7 +103,7 @@ function SparkleEffect({ color }) {
 export default function UnitPage() {
   const { unitId } = useParams()
   const router     = useRouter()
-  const { currentUser, bumpXP, bumpStreak, refreshProfile, openLogin } = useAuth()
+  const { currentUser, loading: authLoading, bumpXP, bumpStreak, refreshProfile, openLogin } = useAuth()
   const sectionIndex = typeof window !== 'undefined'
     ? (parseInt(new URLSearchParams(window.location.search).get('section') ?? '0') || 0)
     : 0
@@ -183,12 +183,16 @@ export default function UnitPage() {
     startLesson(target)
   }, [autoLessonId, unit, qData])  // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Auto-finish lesson when it has no questions (e.g. questions not yet in DB)
+  // Auto-finish lesson when it has no questions — but only after auth is confirmed
+  // so finishLesson has a valid currentUser and can actually write to lesson_progress.
   useEffect(() => {
     if (activeLesson && !lessonDone && slideIndex === null && shuffledQs.length === 0) {
+      // authLoading=true means the session hasn't been confirmed yet — wait.
+      // Once loading is false, currentUser is either the logged-in user or null (guest).
+      if (authLoading) return
       finishLesson(1, 1)
     }
-  }, [activeLesson, lessonDone, slideIndex, shuffledQs.length])  // eslint-disable-line react-hooks/exhaustive-deps
+  }, [activeLesson, lessonDone, slideIndex, shuffledQs.length, currentUser, authLoading])  // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!activeLesson || lessonDone || showFeedback) return
