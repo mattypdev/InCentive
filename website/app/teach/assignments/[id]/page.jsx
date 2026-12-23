@@ -71,7 +71,7 @@ export default async function AssignmentDetailPage({ params, searchParams }) {
     // Fetch progress for all relevant lesson IDs across all students
     const { data: lp } = await admin
       .from('lesson_progress')
-      .select('user_id, lesson_id, score, completed, updated_at')
+      .select('user_id, lesson_id, score, completed')
       .in('user_id', studentIds)
       .in('lesson_id', assignLessonIds)
 
@@ -82,7 +82,7 @@ export default async function AssignmentDetailPage({ params, searchParams }) {
       const scores = rows.map(r => r.score).filter(s => s !== null && s !== undefined)
       const avgScore = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : null
       const lastUpdated = rows.reduce((latest, r) => {
-        return !latest || r.updated_at > latest ? r.updated_at : latest
+        return !latest || (r.completed_at ?? r.updated_at ?? '') > latest ? (r.completed_at ?? r.updated_at ?? '') : latest
       }, null)
       return {
         id: p.id,

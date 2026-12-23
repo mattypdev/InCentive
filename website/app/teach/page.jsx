@@ -59,8 +59,8 @@ export default async function TeachHome({ searchParams }) {
   console.time('[teach/] parallel batch')
   // All student-data + supporting queries in one parallel batch
   const [lpWeekRes, lpAllRes, assignDueRes, streaksRes, profilesRes, attWeekRes, unitsRes] = await Promise.all([
-    admin.from('lesson_progress').select('user_id, score, completed').in('user_id', studentIds).gte('updated_at', sevenDaysAgo),
-    admin.from('lesson_progress').select('user_id, lesson_id, score, completed, updated_at').in('user_id', studentIds).order('updated_at', { ascending: false }),
+    admin.from('lesson_progress').select('user_id, score, completed').in('user_id', studentIds).gte('completed_at', sevenDaysAgo),
+    admin.from('lesson_progress').select('user_id, lesson_id, score, completed, completed_at').in('user_id', studentIds).order('completed_at', { ascending: false }),
     admin.from('assignments').select('id, title, unit_id, lesson_id, opens_at, due_at, items').eq('group_id', activeClass.id).eq('is_draft', false).not('due_at', 'is', null).gte('due_at', now.toISOString()).order('due_at').limit(5),
     admin.from('streaks').select('user_id, last_active_on').in('user_id', studentIds),
     admin.from('profiles').select('id, first_name, last_initial').in('id', studentIds),

@@ -100,10 +100,10 @@ export async function getLeaderboardData(userId: string): Promise<LeaderboardDat
     weekStart.setUTCHours(0, 0, 0, 0)
     const { data: activity } = await admin
       .from('lesson_progress')
-      .select('updated_at')
+      .select('completed_at')
       .eq('user_id', userId)
       .eq('completed', true)
-      .gte('updated_at', weekStart.toISOString())
+      .gte('completed_at', weekStart.toISOString())
     const daySet = new Set<number>()
     for (const r of activity ?? []) {
       const d = new Date(r.updated_at).getUTCDay()

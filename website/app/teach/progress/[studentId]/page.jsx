@@ -34,7 +34,7 @@ export default async function StudentDetailPage({ params, searchParams }) {
   const [profileRes, memberRes, lpRes, streakRes] = await Promise.all([
     supabase.from('profiles').select('id, first_name, last_initial, class_email, is_class_account').eq('id', studentId).single(),
     supabase.from('group_members').select('joined_at').eq('group_id', activeClass.id).eq('user_id', studentId).single(),
-    supabase.from('lesson_progress').select('lesson_id, score, completed, updated_at').eq('user_id', studentId).order('updated_at', { ascending: false }),
+    supabase.from('lesson_progress').select('lesson_id, score, completed, completed_at').eq('user_id', studentId).order('completed_at', { ascending: false }),
     supabase.from('streaks').select('current, last_active_on').eq('user_id', studentId).single(),
   ])
 

@@ -102,7 +102,7 @@ export default async function MyClassPage({ searchParams }) {
       .order('due_at', { ascending: true, nullsFirst: false }),
     supabase
       .from('lesson_progress')
-      .select('lesson_id, score, completed, updated_at')
+      .select('lesson_id, score, completed')
       .eq('user_id', user.id)
       .eq('completed', true),
   ])
@@ -110,9 +110,9 @@ export default async function MyClassPage({ searchParams }) {
   const teacher = teacherData.data
   const assignments = assignmentsRes.data ?? []
   const progressRows = progressRes.data ?? []
-  const completedMap = {}  // lessonId → { score, updated_at }
+  const completedMap = {}  // lessonId → { score }
   for (const r of progressRows) {
-    completedMap[r.lesson_id] = { score: r.score, updated_at: r.updated_at }
+    completedMap[r.lesson_id] = { score: r.score }
   }
 
   // ── Enrich assignments ──────────────────────────────────────────────────────

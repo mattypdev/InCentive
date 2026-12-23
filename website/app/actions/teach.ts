@@ -354,7 +354,7 @@ export async function getClassOverview(groupId: string) {
 
   // KPIs
   const [lpWeekRes, lpAllRes, assignRes] = await Promise.all([
-    supabase.from('lesson_progress').select('user_id, score, completed').in('user_id', studentIds).gte('updated_at', sevenDaysAgo),
+    supabase.from('lesson_progress').select('user_id, score, completed').in('user_id', studentIds).gte('completed_at', sevenDaysAgo),
     supabase.from('lesson_progress').select('user_id, score, completed, lesson_id').in('user_id', studentIds),
     supabase.from('assignments').select('id, title, opens_at, due_at, items, lesson_id, unit_id').eq('group_id', groupId).eq('is_draft', false).not('due_at', 'is', null).gte('due_at', now).order('due_at'),
   ])
@@ -474,9 +474,9 @@ export async function getClassOverview(groupId: string) {
   // Recent activity — last 10 lesson_progress entries
   const { data: recent } = await supabase
     .from('lesson_progress')
-    .select('user_id, lesson_id, score, completed, updated_at')
+    .select('user_id, lesson_id, score, completed, completed_at')
     .in('user_id', studentIds)
-    .order('updated_at', { ascending: false })
+    .order('completed_at', { ascending: false })
     .limit(10)
 
   const recentActivity = (recent ?? []).map(r => {
@@ -554,7 +554,7 @@ export async function getStudentDetail(groupId: string, studentId: string) {
   const [profileRes, memberRes, lpRes, streakRes, assignRes] = await Promise.all([
     supabase.from('profiles').select('id, first_name, last_initial, class_email, is_class_account').eq('id', studentId).single(),
     supabase.from('group_members').select('joined_at').eq('group_id', groupId).eq('user_id', studentId).single(),
-    supabase.from('lesson_progress').select('lesson_id, score, completed, updated_at').eq('user_id', studentId),
+    supabase.from('lesson_progress').select('lesson_id, score, completed').eq('user_id', studentId),
     supabase.from('streaks').select('current, last_active_on').eq('user_id', studentId).single(),
     supabase.from('assignments').select('id, title, due_at, opens_at').eq('group_id', groupId).eq('is_draft', false).not('due_at', 'is', null).gte('due_at', new Date().toISOString()),
   ])
