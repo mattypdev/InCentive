@@ -183,6 +183,13 @@ export default function UnitPage() {
     startLesson(target)
   }, [autoLessonId, unit, qData])  // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Auto-finish lesson when it has no questions (e.g. questions not yet in DB)
+  useEffect(() => {
+    if (activeLesson && !lessonDone && slideIndex === null && shuffledQs.length === 0) {
+      finishLesson(1, 1)
+    }
+  }, [activeLesson, lessonDone, slideIndex, shuffledQs.length])  // eslint-disable-line react-hooks/exhaustive-deps
+
   useEffect(() => {
     if (!activeLesson || lessonDone || showFeedback) return
     function onKey(e) {
