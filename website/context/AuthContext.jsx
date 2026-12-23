@@ -94,7 +94,9 @@ export function AuthProvider({ children }) {
     }
 
     const isTeacher = profileData?.is_teacher
-    const xp      = isTeacher ? 0 : (progressData ? computeXP(progressData) : 0)
+    const computedXP = isTeacher ? 0 : (progressData ? computeXP(progressData) : 0)
+    const storedXP   = profileData?.xp ?? 0
+    const xp         = isTeacher ? 0 : Math.max(computedXP, storedXP)
     const updated = { ...(profileData ?? {}), xp }
     setProfile(updated)
     writeCache(userId, updated)

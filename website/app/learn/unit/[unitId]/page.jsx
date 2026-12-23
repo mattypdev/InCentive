@@ -187,9 +187,9 @@ export default function UnitPage() {
   // so finishLesson has a valid currentUser and can actually write to lesson_progress.
   useEffect(() => {
     if (activeLesson && !lessonDone && slideIndex === null && shuffledQs.length === 0) {
-      // authLoading=true means the session hasn't been confirmed yet — wait.
-      // Once loading is false, currentUser is either the logged-in user or null (guest).
+      console.log('[auto-complete] conditions met, authLoading:', authLoading, 'currentUser:', currentUser?.id ?? 'null')
       if (authLoading) return
+      console.log('[auto-complete] calling finishLesson')
       finishLesson(1, 1)
     }
   }, [activeLesson, lessonDone, slideIndex, shuffledQs.length, currentUser, authLoading])  // eslint-disable-line react-hooks/exhaustive-deps
@@ -270,7 +270,6 @@ export default function UnitPage() {
   }
 
   function finishLesson(correct, total) {
-    const supabase = createClient()
     const lesson      = activeLesson
     const score       = Math.round((correct / total) * 100)
     const earned      = Math.round((lesson.centsReward ?? 0) * (correct / total))
@@ -285,23 +284,25 @@ export default function UnitPage() {
     if (currentUser) {
       storeProgress(newCompleted)
       bumpXP(earned)
-      supabase.from('lesson_progress').upsert(
-        { user_id: currentUser.id, lesson_id: lesson.id, completed: true, score, updated_at: new Date().toISOString() },
-        { onConflict: 'user_id,lesson_id' }
-      ).then(async ({ error }) => {
-        if (error) console.error('Failed to save lesson progress:', error)
-        if (!error && allDone) {
-          await supabase.from('lesson_progress').upsert(
-            { user_id: currentUser.id, lesson_id: unit.id, completed: true, score: 100, updated_at: new Date().toISOString() },
-            { onConflict: 'user_id,lesson_id' }
-          )
-        }
-        refreshProfile()
+    }
+    console.log('[finishLesson] calling /api/progress for', lesson.id, 'score', score, 'earned', earned)
+    fetch('/api/progress', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ lessonId: lesson.id, unitId: allDone ? unit.id : null, score, earned }),
+    })
+      .then(r => r.json())
+      .then(({ ok, error }) => {
+        console.log('[finishLesson] /api/progress result:', { ok, error })
+        if (!ok) console.error('[finishLesson] save failed:', error)
+        if (ok) refreshProfile()
         setDbSaved(true)
       })
-    } else {
-      setDbSaved(true)
-    }
+      .catch(err => {
+        console.error('[finishLesson] fetch error:', err)
+        setDbSaved(true)
+      })
 
     setCompletedIds(newCompleted)
     setCentsEarned(earned)

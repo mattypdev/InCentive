@@ -1,6 +1,7 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/admin'
 
 export async function startAttempt(lessonId: string): Promise<{ attemptId: string | null }> {
   const supabase = await createClient()
@@ -163,6 +164,41 @@ export async function finishLesson(
   }, { onConflict: 'user_id,lesson_id' })
 
   return { centsAwarded, xpAwarded, alreadyDone }
+}
+
+// Saves lesson_progress and increments profiles.xp using admin client (bypasses RLS)
+export async function saveProgressAndXP(
+  lessonId: string,
+  unitId: string | null,
+  score: number,
+  earned: number,
+): Promise<{ ok: boolean; error?: string }> {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return { ok: false, error: 'Not authenticated' }
+
+  const admin = createAdminClient()
+  const now = new Date().toISOString()
+
+  const { error } = await admin.from('lesson_progress').upsert(
+    { user_id: user.id, lesson_id: lessonId, completed: true, score, updated_at: now },
+    { onConflict: 'user_id,lesson_id' },
+  )
+  if (error) return { ok: false, error: error.message }
+
+  if (unitId) {
+    await admin.from('lesson_progress').upsert(
+      { user_id: user.id, lesson_id: unitId, completed: true, score: 100, updated_at: now },
+      { onConflict: 'user_id,lesson_id' },
+    )
+  }
+
+  if (earned > 0) {
+    const { data: prof } = await admin.from('profiles').select('xp').eq('id', user.id).maybeSingle()
+    await admin.from('profiles').update({ xp: (prof?.xp ?? 0) + earned }).eq('id', user.id)
+  }
+
+  return { ok: true }
 }
 
 async function updateStreak(userId: string, supabase: Awaited<ReturnType<typeof createClient>>) {
