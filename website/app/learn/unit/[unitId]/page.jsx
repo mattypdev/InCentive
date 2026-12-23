@@ -155,6 +155,7 @@ export default function UnitPage() {
   const [streakResult,  setStreakResult]  = useState(null)
   const [sparklingId,   setSparklingId]   = useState(null)
   const [slideIndex,    setSlideIndex]    = useState(null)
+  const [dbSaved,       setDbSaved]       = useState(false)
 
   useEffect(() => {
     if (!currentUser) { setCompletedIds(new Set()); return }
@@ -233,6 +234,7 @@ export default function UnitPage() {
     setSessionOK(0); setLessonDone(false); setCentsEarned(0)
     setFinalScore({ correct: 0, total: 0 }); setStreakResult(null)
     setSlideIndex(intros?.length ? 0 : null)
+    setDbSaved(false)
   }
 
   function handleNodeClick(lesson) {
@@ -284,7 +286,10 @@ export default function UnitPage() {
           )
         }
         refreshProfile()
+        setDbSaved(true)
       })
+    } else {
+      setDbSaved(true)
     }
 
     setCompletedIds(newCompleted)
@@ -342,8 +347,12 @@ export default function UnitPage() {
               </div>
             )}
             {fromClass ? (
-              <button className="btn btn-primary" onClick={() => router.push('/learn/class')}>
-                <span className="btn-label">Back to My class</span>
+              <button
+                className="btn btn-primary"
+                disabled={!dbSaved}
+                onClick={() => { window.location.href = '/learn/class' }}
+              >
+                <span className="btn-label">{dbSaved ? 'Back to My class' : 'Saving…'}</span>
                 <span className="btn-icon-badge"><ArrowLeft size={16} strokeWidth={2.5}/></span>
               </button>
             ) : (
