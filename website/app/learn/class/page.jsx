@@ -100,7 +100,7 @@ export default async function MyClassPage({ searchParams }) {
       .eq('group_id', cls.id)
       .eq('is_draft', false)
       .order('due_at', { ascending: true, nullsFirst: false }),
-    supabase
+    admin
       .from('lesson_progress')
       .select('lesson_id, score, completed')
       .eq('user_id', user.id)
