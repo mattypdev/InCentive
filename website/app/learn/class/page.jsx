@@ -10,7 +10,10 @@ import './MyClass.css'
 
 // Build a flat map of lessonId → { title, unitTitle, unitId }
 const LESSON_MAP = {}
+// Build a map of unitId → lesson IDs (for unit-type assignment items)
+const UNIT_LESSON_IDS = {}
 for (const unit of allUnits) {
+  UNIT_LESSON_IDS[unit.id] = (unit.lessons ?? []).map(l => l.id)
   for (const lesson of (unit.lessons ?? [])) {
     LESSON_MAP[lesson.id] = { title: lesson.title, unitTitle: unit.title, unitId: unit.id }
   }
@@ -124,11 +127,20 @@ export default async function MyClassPage({ searchParams }) {
     return []
   }
 
+  // Expand a unit item to its individual lesson IDs for completion checking
+  function expandItem(item) {
+    if (item.type === 'unit') return UNIT_LESSON_IDS[item.id] ?? []
+    return [item.id]
+  }
+
   function assignmentStatus(a) {
     const items = getItems(a)
     if (!items.length) return { done: false, doneCount: 0, total: 0 }
-    const doneCount = items.filter(i => completedMap[i.id]).length
-    return { done: doneCount === items.length, doneCount, total: items.length }
+    // For unit items, check if all lessons in that unit are done
+    const lessonIds = items.flatMap(expandItem)
+    if (!lessonIds.length) return { done: false, doneCount: 0, total: items.length }
+    const doneCount = lessonIds.filter(id => completedMap[id]).length
+    return { done: doneCount === lessonIds.length, doneCount, total: lessonIds.length }
   }
 
   function dueChipKind(due_at) {
@@ -167,7 +179,9 @@ export default async function MyClassPage({ searchParams }) {
   // Count lessons from class assignments that the student has completed
   const classLessonIds = new Set()
   for (const a of assignments) {
-    for (const it of getItems(a)) classLessonIds.add(it.id)
+    for (const it of getItems(a)) {
+      for (const id of expandItem(it)) classLessonIds.add(id)
+    }
   }
   const classDone = [...classLessonIds].filter(id => completedMap[id])
   const scores = classDone.map(id => completedMap[id]?.score).filter(s => s !== null && s !== undefined)
