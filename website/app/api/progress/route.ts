@@ -3,6 +3,27 @@ import { cookies } from 'next/headers'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 
+// Debug: visit /api/progress in browser to see what lesson_progress rows the server sees
+export async function GET() {
+  const supabase = await createClient()
+  const { data: { user }, error: authErr } = await supabase.auth.getUser()
+  if (!user) return NextResponse.json({ error: authErr?.message ?? 'Not authenticated', userId: null })
+
+  const admin = createAdminClient()
+  const [anonRes, adminRes] = await Promise.all([
+    supabase.from('lesson_progress').select('lesson_id, score, completed').eq('user_id', user.id).eq('completed', true),
+    admin.from('lesson_progress').select('lesson_id, score, completed').eq('user_id', user.id).eq('completed', true),
+  ])
+
+  return NextResponse.json({
+    userId: user.id,
+    anonRows: anonRes.data,
+    anonError: anonRes.error?.message,
+    adminRows: adminRes.data,
+    adminError: adminRes.error?.message,
+  })
+}
+
 export async function POST(req: Request) {
   try {
     const cookieStore = await cookies()
