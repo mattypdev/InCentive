@@ -487,7 +487,7 @@ export async function getClassOverview(groupId: string) {
       lessonId: r.lesson_id,
       score: r.score,
       completed: r.completed,
-      updatedAt: r.updated_at,
+      updatedAt: r.completed_at,
     }
   })
 
@@ -554,7 +554,7 @@ export async function getStudentDetail(groupId: string, studentId: string) {
   const [profileRes, memberRes, lpRes, streakRes, assignRes] = await Promise.all([
     supabase.from('profiles').select('id, first_name, last_initial, class_email, is_class_account').eq('id', studentId).single(),
     supabase.from('group_members').select('joined_at').eq('group_id', groupId).eq('user_id', studentId).single(),
-    supabase.from('lesson_progress').select('lesson_id, score, completed').eq('user_id', studentId),
+    supabase.from('lesson_progress').select('lesson_id, score, completed, completed_at').eq('user_id', studentId),
     supabase.from('streaks').select('current, last_active_on').eq('user_id', studentId).single(),
     supabase.from('assignments').select('id, title, due_at, opens_at').eq('group_id', groupId).eq('is_draft', false).not('due_at', 'is', null).gte('due_at', new Date().toISOString()),
   ])
@@ -598,13 +598,13 @@ export async function getStudentDetail(groupId: string, studentId: string) {
   // Recent work
   const recentWork = lp
     .filter(l => l.completed)
-    .sort((a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime())
+    .sort((a, b) => new Date(b.completed_at).getTime() - new Date(a.completed_at).getTime())
     .slice(0, 10)
     .map(l => ({
       lessonId: l.lesson_id,
       lessonTitle: lessons?.find(ls => ls.id === l.lesson_id)?.title ?? l.lesson_id,
       score: l.score,
-      updatedAt: l.updated_at,
+      updatedAt: l.completed_at,
     }))
 
   // Missed concepts from answers

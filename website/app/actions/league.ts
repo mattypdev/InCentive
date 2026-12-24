@@ -106,7 +106,7 @@ export async function getLeaderboardData(userId: string): Promise<LeaderboardDat
       .gte('completed_at', weekStart.toISOString())
     const daySet = new Set<number>()
     for (const r of activity ?? []) {
-      const d = new Date(r.updated_at).getUTCDay()
+      const d = new Date(r.completed_at).getUTCDay()
       daySet.add(d === 0 ? 7 : d)
     }
     weeklyActiveDays = Array.from(daySet).sort()
